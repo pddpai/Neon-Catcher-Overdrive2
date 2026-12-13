@@ -987,6 +987,7 @@
                 </div>
             </div>
             <div class="account-bar-actions">
+                <button id="openCloudModalBtn" class="mini-neon-btn" title="Pengaturan Koneksi Online Global">☁️ OFFLINE</button>
                 <button id="openLeaderboardBtn" class="mini-neon-btn" title="Papan Peringkat Global">🏆 TOP 10</button>
                 <button id="logoutBtn" class="mini-neon-btn danger hidden" title="Keluar / Ganti Akun">KELUAR</button>
             </div>
@@ -1188,6 +1189,34 @@
                 <button id="closeLeaderboardBtn" class="btn-neon" style="padding:11px 30px;">KEMBALI</button>
             </div>
 
+            <!-- Layar Pengaturan Server Cloud Online (untuk GitHub Pages / Hosting Publik) -->
+            <div id="cloudConfigOverlay" class="overlay hidden">
+                <h1 class="game-title" style="font-size:1.55rem;">SERVER CLOUD ONLINE</h1>
+                <div class="overdrive-tag">☁️ SINKRONISASI AKUN & TOP 10 GLOBAL ☁️</div>
+                <p class="game-subtitle" style="margin-bottom:10px; font-size:0.8rem;">
+                    Agar akun dan papan peringkat online bersama pemain lain di GitHub Pages (HP & PC), buat proyek gratis di <strong>console.firebase.google.com</strong> (aktifkan <em>Authentication Anonymous</em> & <em>Firestore Database</em>), lalu tempel objek <code>firebaseConfig</code> di bawah:
+                </p>
+
+                <div class="auth-card" style="max-width:390px;">
+                    <div class="input-group">
+                        <label for="cloudConfigTextarea">TEMPEL KODE FIREBASE CONFIG (JSON / JS OBJECT)</label>
+                        <textarea id="cloudConfigTextarea" class="neon-input" rows="6" style="font-family:monospace; font-size:0.74rem; resize:vertical;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "proyekmu.firebaseapp.com",
+  "projectId": "proyekmu",
+  "storageBucket": "proyekmu.appspot.com",
+  "messagingSenderId": "123456...",
+  "appId": "1:123456...:web:..."
+}'></textarea>
+                    </div>
+                    <div id="cloudConfigFeedback" class="auth-feedback"></div>
+                    <div style="display:flex; gap:8px; width:100%;">
+                        <button type="button" id="saveCloudConfigBtn" class="btn-neon" style="flex:1; padding:10px; font-size:0.82rem;">HUBUNGKAN ONLINE</button>
+                        <button type="button" id="closeCloudConfigBtn" class="btn-secondary-neon" style="padding:10px 16px; font-size:0.78rem;">TUTUP</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Layar Jeda (Pause) -->
             <div id="pauseOverlay" class="overlay hidden">
                 <h1 class="game-title">PERMAINAN DIJEDA</h1>
@@ -1202,68 +1231,69 @@
                 
                 <div class="summary-card">
                     <div class="gameover-commander-row">
-                        <div class="player-avatar-badge" id="gameOverAvatar">🚀</div>
-                        <span id="gameOverUsername" style="font-family:'Orbitron',sans-serif; font-size:0.82rem; font-weight:800; color:#e2e8f0;">Komandan</span>
-                    </div>
-                    <div id="newRecordBadge" class="new-record-pill" style="display:none;">🏆 REKOR BARU!</div>
-                    <p style="font-size:0.75rem; color:#94a3b8; letter-spacing:1px;">SKOR AKHIR</p>
-                    <div id="finalScoreDisplay" class="summary-main-score">0</div>
-                    <p style="font-size:0.75rem; color:#00f3ff;">Rekor Terbaik: <strong id="finalHighScore">0</strong></p>
-
-                    <div class="summary-stats-grid">
-                        <div class="s-stat">
-                            <span>Max Combo</span>
-                            <strong id="statMaxCombo">x1</strong>
-                        </div>
-                        <div class="s-stat">
-                            <span>Energi</span>
-                            <strong id="statStarsCaught">0</strong>
-                        </div>
-                        <div class="s-stat">
-                            <span>Level</span>
-                            <strong id="statLevelReached">1</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="overlay-btn-group">
-                    <button id="restartBtn" class="btn-neon">MAIN LAGI</button>
-                    <button id="gameOverLeaderboardBtn" class="btn-secondary-neon">🏆 LIHAT PERINGKAT GLOBAL</button>
-                </div>
-            </div>
-        </main>
-
-        <!-- Tombol Kontrol Eksternal -->
-        <footer class="controls-bar">
-            <button id="btnLeft" class="control-btn" aria-label="Geser Kiri">◀ KIRI</button>
-            <button id="btnDash" class="control-btn dash-btn ready" aria-label="Neon Dash">
-                ⚡ DASH
-                <div id="dashCooldownBar" class="dash-cooldown-bar"></div>
-            </button>
-            <button id="btnRight" class="control-btn" aria-label="Geser Kanan">KANAN ▶</button>
-        </footer>
-        <div class="hint-text">Geser layar/mouse atau Panah/A-D • Tekan Spasi/Shift untuk Dash • P untuk Jeda</div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        /**
-         * NEON CATCHER: OVERDRIVE (EDISI AKUN PEMAIN & PAPAN PERINGKAT CLOUD)
-         * Game Arcade HTML5 Canvas dengan Web Audio API Prosedural & Penyimpanan Akun Permanen
-         */
-
-        // --- Inisialisasi Firebase & Firestore ---
+        // --- Inisialisasi Firebase & Firestore (Mendukung Preview & GitHub Pages Online) ---
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'neon-catcher-overdrive';
+        const CUSTOM_CLOUD_CONFIG_KEY = 'neon_catcher_custom_firebase_config_v1';
+
+        function parseFlexibleFirebaseConfig(rawInput) {
+            if (!rawInput) return null;
+            if (typeof rawInput === 'object') return rawInput;
+            let text = String(rawInput).trim();
+            // Ekstrak isi kurung kurawal jika pengguna menempelkan seluruh blok "const firebaseConfig = { ... };"
+            const firstBrace = text.indexOf('{');
+            const lastBrace = text.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+                text = text.slice(firstBrace, lastBrace + 1);
+            }
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                // Ubah key JS tanpa tanda kutip (apiKey: "...") menjadi JSON valid
+                const jsonified = text
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"')
+                    .replace(/,\s*}/g, '}');
+                return JSON.parse(jsonified);
+            }
+        }
+
         let firebaseConfig = null;
         try {
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                firebaseConfig = typeof __firebase_config === 'string'
-                    ? JSON.parse(__firebase_config)
-                    : __firebase_config;
+                firebaseConfig = parseFlexibleFirebaseConfig(__firebase_config);
+            } else if (window.localStorage) {
+                const savedCustom = window.localStorage.getItem(CUSTOM_CLOUD_CONFIG_KEY);
+                if (savedCustom) {
+                    firebaseConfig = parseFlexibleFirebaseConfig(savedCustom);
+                }
             }
+        } catch (e) {
+            firebaseConfig = null;
+        }
+
+        let db = null;
+        let auth = null;
+        let firebaseUser = null;
+        let cloudInitPromise = null;
+        let isCloudReady = false;
+
+        function setupFirebaseApp(cfg) {
+            if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+            try {
+                const appName = 'neon_cloud_' + (cfg.projectId || 'default') + '_' + Date.now();
+                const app = initializeApp(cfg, appName);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                return true;
+            } catch (e) {
+                console.warn('Inisialisasi Firebase dialihkan ke mode perangkat:', e);
+                return false;
+            }
+        }
+
+        if (firebaseConfig) {
+            setupFirebaseApp(firebaseConfig);
+        }
         } catch (e) {
             firebaseConfig = null;
         }
@@ -1323,15 +1353,15 @@
         const hudAvatar = document.getElementById('hudAvatar');
         const hudUsername = document.getElementById('hudUsername');
         const hudAccountStatus = document.getElementById('hudAccountStatus');
+        const openCloudModalBtn = document.getElementById('openCloudModalBtn');
         const openLeaderboardBtn = document.getElementById('openLeaderboardBtn');
         const logoutBtn = document.getElementById('logoutBtn');
 
-        const authOverlay = document.getElementById('authOverlay');
-        const tabLogin = document.getElementById('tabLogin');
-        const tabRegister = document.getElementById('tabRegister');
-        const authForm = document.getElementById('authForm');
-        const authUsernameInput = document.getElementById('authUsername');
-        const usernameAvailabilityBadge = document.getElementById('usernameAvailabilityBadge');
+        const cloudConfigOverlay = document.getElementById('cloudConfigOverlay');
+        const cloudConfigTextarea = document.getElementById('cloudConfigTextarea');
+        const cloudConfigFeedback = document.getElementById('cloudConfigFeedback');
+        const saveCloudConfigBtn = document.getElementById('saveCloudConfigBtn');
+        const closeCloudConfigBtn = document.getElementById('closeCloudConfigBtn');
         const authPasswordInput = document.getElementById('authPassword');
         const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
         const authPasswordConfirmInput = document.getElementById('authPasswordConfirm');
@@ -1620,12 +1650,100 @@
                     }
                 }
 
+                updateCloudStatusBadge();
+
                 // Pulihkan sesi akun secara otomatis agar tidak logout saat game diperbarui/dimuat ulang
                 await restoreRememberedSession();
             })();
 
             return cloudInitPromise;
         }
+
+        function updateCloudStatusBadge() {
+            if (!openCloudModalBtn) return;
+            if (isCloudReady) {
+                openCloudModalBtn.textContent = '🌐 ONLINE';
+                openCloudModalBtn.style.borderColor = 'rgba(0, 255, 136, 0.55)';
+                openCloudModalBtn.style.color = '#00ff88';
+            } else {
+                openCloudModalBtn.textContent = '☁️ HUBUNGKAN';
+                openCloudModalBtn.style.borderColor = 'rgba(255, 230, 0, 0.5)';
+                openCloudModalBtn.style.color = '#ffe600';
+            }
+        }
+
+        let previousOverlayBeforeCloud = 'AUTH';
+        openCloudModalBtn.addEventListener('click', () => {
+            if (gameState === 'PLAYING') togglePause();
+            if (!authOverlay.classList.contains('hidden')) previousOverlayBeforeCloud = 'AUTH';
+            else if (!startOverlay.classList.contains('hidden')) previousOverlayBeforeCloud = 'START';
+            else if (!gameOverOverlay.classList.contains('hidden')) previousOverlayBeforeCloud = 'GAMEOVER';
+            else if (!pauseOverlay.classList.contains('hidden')) previousOverlayBeforeCloud = 'PAUSED';
+            else if (!leaderboardOverlay.classList.contains('hidden')) previousOverlayBeforeCloud = 'LEADERBOARD';
+
+            authOverlay.classList.add('hidden');
+            startOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            leaderboardOverlay.classList.add('hidden');
+
+            if (firebaseConfig) {
+                cloudConfigTextarea.value = JSON.stringify(firebaseConfig, null, 2);
+            }
+            cloudConfigFeedback.textContent = isCloudReady
+                ? '✅ Terhubung ke Server Cloud Online! Akun & Top 10 Global aktif.'
+                : '⚠️ Saat ini berjalan lokal di perangkat ini. Tempel Firebase Config untuk mode Online Global.';
+            cloudConfigFeedback.className = isCloudReady ? 'auth-feedback success' : 'auth-feedback';
+            cloudConfigOverlay.classList.remove('hidden');
+        });
+
+        closeCloudConfigBtn.addEventListener('click', () => {
+            cloudConfigOverlay.classList.add('hidden');
+            if (previousOverlayBeforeCloud === 'AUTH') authOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeCloud === 'START') startOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeCloud === 'GAMEOVER') gameOverOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeCloud === 'PAUSED') pauseOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeCloud === 'LEADERBOARD') leaderboardOverlay.classList.remove('hidden');
+        });
+
+        saveCloudConfigBtn.addEventListener('click', async () => {
+            const rawText = cloudConfigTextarea.value.trim();
+            if (!rawText) {
+                cloudConfigFeedback.className = 'auth-feedback';
+                cloudConfigFeedback.textContent = 'Tempel kode firebaseConfig terlebih dahulu!';
+                return;
+            }
+            try {
+                const parsed = parseFlexibleFirebaseConfig(rawText);
+                if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                    throw new Error('Format firebaseConfig harus memiliki apiKey dan projectId!');
+                }
+                if (window.localStorage) {
+                    window.localStorage.setItem(CUSTOM_CLOUD_CONFIG_KEY, JSON.stringify(parsed));
+                }
+                firebaseConfig = parsed;
+                cloudConfigFeedback.className = 'auth-feedback success';
+                cloudConfigFeedback.textContent = 'Menghubungkan ke server online...';
+
+                const ok = setupFirebaseApp(parsed);
+                if (!ok) throw new Error('Gagal menginisialisasi Firebase.');
+
+                cloudInitPromise = null;
+                isCloudReady = false;
+                await initCloudSystem();
+
+                if (isCloudReady) {
+                    cloudConfigFeedback.textContent = '🌐 Berhasil terhubung Online! Semua akun & skor kini tersinkron ke cloud.';
+                    playSFX('powerup');
+                } else {
+                    cloudConfigFeedback.className = 'auth-feedback';
+                    cloudConfigFeedback.textContent = 'Config tersimpan, namun koneksi ditolak. Pastikan Anonymous Auth & Firestore Rules di Firebase sudah aktif.';
+                }
+            } catch (err) {
+                cloudConfigFeedback.className = 'auth-feedback';
+                cloudConfigFeedback.textContent = err.message || 'Format firebaseConfig tidak valid!';
+            }
+        });
 
         // Simpan Sesi Login Aktif ke Cloud & Perangkat agar tahan pembaruan game
         async function rememberActiveSession(usernameKey) {
