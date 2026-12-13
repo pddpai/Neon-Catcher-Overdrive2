@@ -1,1 +1,3426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Catcher: Overdrive - Game Arcade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060812;
+            --panel-bg: rgba(12, 17, 36, 0.88);
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff007f;
+            --neon-yellow: #ffe600;
+            --neon-purple: #b537f2;
+            --neon-green: #00ff88;
+            --text-light: #f0f4f8;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(255, 0, 127, 0.1) 0%, transparent 45%);
+            transition: background-color 0.4s ease;
+        }
+
+        body.overdrive-bg {
+            background-color: #160726;
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(255, 230, 0, 0.18) 0%, transparent 55%),
+                radial-gradient(circle at 50% 80%, rgba(181, 55, 242, 0.2) 0%, transparent 60%);
+        }
+
+        /* Kontainer Utama Game */
+        .game-wrapper {
+            width: 100%;
+            max-width: 540px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 100vh;
+            max-height: 900px;
+        }
+
+        /* Bar Profil Akun Pemain di Atas HUD */
+        .account-bar {
+            background: var(--panel-bg);
+            border: 1px solid rgba(181, 55, 242, 0.4);
+            border-radius: 14px;
+            padding: 7px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 18px rgba(181, 55, 242, 0.15);
+        }
+
+        .player-profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-avatar-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.25), rgba(181, 55, 242, 0.35));
+            border: 1.5px solid var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .player-avatar-badge img,
+        .avatar-img-circle {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .player-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-name-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #f8fafc;
+            letter-spacing: 0.5px;
+        }
+
+        .player-rank-sub {
+            font-size: 0.64rem;
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        .account-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mini-neon-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            background: rgba(0, 243, 255, 0.12);
+            color: var(--neon-cyan);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mini-neon-btn:hover {
+            background: rgba(0, 243, 255, 0.25);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.4);
+        }
+
+        .mini-neon-btn.danger {
+            border-color: rgba(255, 0, 127, 0.45);
+            background: rgba(255, 0, 127, 0.12);
+            color: #fda4af;
+        }
+
+        .mini-neon-btn.danger:hover {
+            background: rgba(255, 0, 127, 0.28);
+            color: #ffffff;
+        }
+
+        /* Header & HUD Skor */
+        .hud-container {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 16px;
+            padding: 10px 14px;
+            box-shadow: 0 0 24px rgba(0, 243, 255, 0.12);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+        }
+
+        .stat-value.high {
+            font-size: 1rem;
+            color: #cbd5e1;
+            text-shadow: none;
+        }
+
+        .stat-value.lives {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.6);
+            letter-spacing: 2px;
+            font-size: 1.15rem;
+        }
+
+        /* Badge Combo & Tombol Cepat HUD */
+        .hud-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .combo-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 0.95rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 230, 0, 0.15);
+            border: 1px solid rgba(255, 230, 0, 0.5);
+            color: var(--neon-yellow);
+            text-shadow: 0 0 8px rgba(255, 230, 0, 0.6);
+            transition: transform 0.15s ease, opacity 0.2s;
+        }
+
+        .combo-badge.inactive {
+            opacity: 0.35;
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #94a3b8;
+            text-shadow: none;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #e2e8f0;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.12);
+        }
+
+        /* Bar Overdrive & Combo Timer */
+        .meters-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .meter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .meter-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.1s linear;
+        }
+
+        .meter-fill.overdrive {
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-yellow));
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .meter-fill.combo {
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-yellow));
+        }
+
+        /* Indikator Power-Up Aktif */
+        .active-buffs {
+            display: flex;
+            gap: 6px;
+            min-height: 20px;
+            flex-wrap: wrap;
+        }
+
+        .buff-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            animation: pulseBuff 1.2s infinite alternate;
+        }
+
+        @keyframes pulseBuff {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+
+        /* Area Kanvas Game */
+        .canvas-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 243, 255, 0.45);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15), inset 0 0 35px rgba(0, 0, 0, 0.85);
+            background: #04060d;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .canvas-container.overdrive-active {
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 35px rgba(255, 230, 0, 0.45), inset 0 0 30px rgba(181, 55, 242, 0.35);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Overlay Menu Mulai / Jeda / Game Over */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 8, 18, 0.92);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            padding: 18px 16px 28px;
+            z-index: 10;
+            transition: opacity 0.25s ease;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .overlay > *:first-child {
+            margin-top: auto;
+        }
+
+        .overlay > *:last-child {
+            margin-bottom: auto;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            filter: drop-shadow(0 0 12px rgba(0, 243, 255, 0.45));
+        }
+
+        .overdrive-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 230, 0, 0.7);
+            margin-bottom: 12px;
+        }
+
+        .game-subtitle {
+            font-size: 0.86rem;
+            color: #cbd5e1;
+            max-width: 360px;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        /* Panduan Item & Power-Up */
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 390px;
+            margin-bottom: 18px;
+        }
+
+        .legend-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 4px;
+            font-size: 0.72rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .legend-icon {
+            font-size: 1.25rem;
+        }
+
+        .legend-item strong {
+            color: #f8fafc;
+            font-size: 0.74rem;
+        }
+
+        .legend-item span:last-child {
+            color: #94a3b8;
+            font-size: 0.66rem;
+        }
+
+        /* Kartu Ringkasan Game Over */
+        .summary-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 18px;
+            padding: 16px 22px;
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .summary-main-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 15px rgba(255, 230, 0, 0.55);
+            margin: 4px 0;
+        }
+
+        .new-record-pill {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .summary-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .s-stat span {
+            display: block;
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .s-stat strong {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--neon-cyan);
+        }
+
+        /* Tombol Neon Interaktif */
+        .btn-neon {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: #05070e;
+            background: linear-gradient(90deg, var(--neon-cyan), #38bdf8);
+            border: none;
+            border-radius: 999px;
+            padding: 13px 34px;
+            cursor: pointer;
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.6);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-neon:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 32px rgba(0, 243, 255, 0.95);
+        }
+
+        .btn-neon:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary-neon {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--neon-yellow);
+            background: rgba(255, 230, 0, 0.1);
+            border: 1px solid rgba(255, 230, 0, 0.55);
+            border-radius: 999px;
+            padding: 10px 24px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary-neon:hover {
+            background: rgba(255, 230, 0, 0.22);
+            box-shadow: 0 0 18px rgba(255, 230, 0, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .overlay-btn-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        /* Formulir Autentikasi (Login / Daftar Akun) */
+        .auth-card {
+            background: rgba(13, 19, 40, 0.92);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            border-radius: 20px;
+            padding: 18px;
+            width: 100%;
+            max-width: 370px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .auth-tab {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 8px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(90deg, var(--neon-cyan), #38bdf8);
+            color: #05070e;
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .input-group label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+        }
+
+        .neon-input {
+            width: 100%;
+            background: rgba(5, 8, 20, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 11px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .neon-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.3);
+        }
+
+        .avatar-picker {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 6px;
+        }
+
+        .avatar-upload-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            margin-top: 6px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(0, 243, 255, 0.06);
+            border: 1px dashed rgba(0, 243, 255, 0.45);
+        }
+
+        .avatar-preview-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-yellow);
+            background: rgba(10, 15, 32, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(255, 230, 0, 0.3);
+        }
+
+        .upload-gallery-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.16);
+            color: var(--neon-cyan);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+            flex: 1;
+        }
+
+        .upload-gallery-btn:hover {
+            background: rgba(0, 243, 255, 0.3);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
+        }
+
+        .profile-header-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            max-width: 390px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 16px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+        }
+
+        .profile-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .profile-avatar-large {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-cyan);
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(181, 55, 242, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.35);
+        }
+
+        .lb-avatar-wrap {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 243, 255, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .gameover-commander-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .avatar-option {
+            flex: 1;
+            padding: 7px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .avatar-option.selected {
+            border-color: var(--neon-yellow);
+            background: rgba(255, 230, 0, 0.18);
+            box-shadow: 0 0 12px rgba(255, 230, 0, 0.35);
+            transform: scale(1.06);
+        }
+
+        .auth-feedback {
+            font-size: 0.75rem;
+            font-weight: 600;
+            min-height: 18px;
+            color: #fda4af;
+            text-align: center;
+        }
+
+        .auth-feedback.success {
+            color: var(--neon-green);
+        }
+
+        /* Daftar Papan Peringkat (Leaderboard) & Statistik Profil */
+        .leaderboard-card {
+            background: rgba(13, 19, 40, 0.94);
+            border: 1px solid rgba(255, 230, 0, 0.45);
+            border-radius: 20px;
+            padding: 16px;
+            width: 100%;
+            max-width: 390px;
+            max-height: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+            box-shadow: 0 0 28px rgba(255, 230, 0, 0.15);
+        }
+
+        .leaderboard-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 4px;
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+
+        .lb-row.me {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.14);
+        }
+
+        .lb-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lb-rank {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            width: 24px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .lb-rank.top-1 { color: #ffe600; text-shadow: 0 0 8px rgba(255, 230, 0, 0.7); }
+        .lb-rank.top-2 { color: #e2e8f0; }
+        .lb-rank.top-3 { color: #f59e0b; }
+
+        .lb-player-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .lb-player-name {
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .lb-player-meta {
+            font-size: 0.65rem;
+            color: #94a3b8;
+        }
+
+        .lb-score {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: var(--neon-yellow);
+            font-size: 0.92rem;
+        }
+
+        .profile-stats-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 390px;
+            margin-bottom: 12px;
+        }
+
+        .p-stat-item {
+            background: rgba(0, 243, 255, 0.07);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            border-radius: 12px;
+            padding: 7px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .p-stat-item span {
+            font-size: 0.62rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .p-stat-item strong {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.92rem;
+            color: var(--neon-cyan);
+        }
+
+        /* Kontrol Bawah di Luar Kanvas */
+        .controls-bar {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr 1fr;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: 13px 8px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: background 0.12s, transform 0.1s, border-color 0.15s;
+        }
+
+        .control-btn:active, .control-btn.active {
+            background: rgba(0, 243, 255, 0.25);
+            transform: scale(0.96);
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.5);
+        }
+
+        .control-btn.dash-btn {
+            position: relative;
+            overflow: hidden;
+            border-color: rgba(181, 55, 242, 0.6);
+            color: #f0abfc;
+            background: linear-gradient(180deg, rgba(181, 55, 242, 0.2), rgba(15, 20, 40, 0.9));
+        }
+
+        .control-btn.dash-btn.ready {
+            border-color: var(--neon-yellow);
+            color: var(--neon-yellow);
+            box-shadow: 0 0 16px rgba(255, 230, 0, 0.3);
+        }
+
+        .dash-cooldown-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: var(--neon-yellow);
+            width: 100%;
+            transition: width 0.08s linear;
+        }
+
+        .hint-text {
+            text-align: center;
+            font-size: 0.72rem;
+            color: #64748b;
+        }
+
+        @media (max-width: 480px) {
+            .game-wrapper {
+                padding: 8px;
+                gap: 8px;
+            }
+            .game-title {
+                font-size: 1.65rem;
+            }
+            .legend-grid {
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- Bar Akun Pemain & Papan Peringkat -->
+        <div class="account-bar" id="accountBar">
+            <div class="player-profile-chip">
+                <div class="player-avatar-badge" id="hudAvatar">🚀</div>
+                <div class="player-meta">
+                    <span class="player-name-text" id="hudUsername">Belum Masuk Akun</span>
+                    <span class="player-rank-sub" id="hudAccountStatus">Masuk untuk menyimpan skor permanen</span>
+                </div>
+            </div>
+            <div class="account-bar-actions">
+                <button id="openLeaderboardBtn" class="mini-neon-btn" title="Papan Peringkat Global">🏆 TOP 10</button>
+                <button id="logoutBtn" class="mini-neon-btn danger hidden" title="Keluar / Ganti Akun">KELUAR</button>
+            </div>
+        </div>
+
+        <!-- HUD Atas -->
+        <header class="hud-container">
+            <div class="hud-top">
+                <div class="stat-box">
+                    <span class="stat-label">Skor</span>
+                    <span id="scoreDisplay" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Rekor</span>
+                    <span id="hudHighScore" class="stat-value high">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Nyawa</span>
+                    <span id="livesDisplay" class="stat-value lives">♥♥♥</span>
+                </div>
+                <div class="hud-actions">
+                    <div id="comboBadge" class="combo-badge inactive">x1</div>
+                    <button id="pauseBtn" class="icon-btn" title="Jeda Game (P)">⏸️</button>
+                    <button id="soundBtn" class="icon-btn" title="Suara Efek">🔊</button>
+                </div>
+            </div>
+
+            <!-- Meter Overdrive & Waktu Combo -->
+            <div class="meters-row">
+                <div class="meter-group">
+                    <div class="meter-header">
+                        <span id="overdriveLabel" style="color:#f472b6;">⚡ OVERDRIVE</span>
+                        <span id="overdrivePct">0%</span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="overdriveBar" class="meter-fill overdrive"></div>
+                    </div>
+                </div>
+                <div class="meter-group">
+                    <div class="meter-header">
+                        <span style="color:#38bdf8;">🔥 WAKTU COMBO</span>
+                        <span id="levelBadge" style="color:#ffe600;">LVL 1</span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="comboBar" class="meter-fill combo"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Power-up Aktif -->
+            <div id="activeBuffsBar" class="active-buffs"></div>
+        </header>
+
+        <!-- Kontainer Kanvas Utama -->
+        <main class="canvas-container" id="canvasContainer">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Layar Autentikasi Akun (Login / Daftar) -->
+            <div id="authOverlay" class="overlay">
+                <h1 class="game-title">NEON CATCHER</h1>
+                <div class="overdrive-tag">⚡ PORTAL KOMANDAN ⚡</div>
+                <p class="game-subtitle" style="margin-bottom: 12px;">Masuk atau daftarkan akunmu agar rekor skor, level tertinggi, dan statistikmu tersimpan permanen!</p>
+
+                <div class="auth-card">
+                    <div class="auth-tabs">
+                        <button type="button" id="tabLogin" class="auth-tab active">MASUK AKUN</button>
+                        <button type="button" id="tabRegister" class="auth-tab">DAFTAR BARU</button>
+                    </div>
+
+                    <form id="authForm" style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="input-group">
+                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                <label for="authUsername">NAMA PENGGUNA (USERNAME)</label>
+                                <span id="usernameAvailabilityBadge" style="font-size:0.65rem; font-weight:700;"></span>
+                            </div>
+                            <input type="text" id="authUsername" class="neon-input" placeholder="Contoh: KaptenNova" minlength="3" maxlength="16" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="authPassword">KATA SANDI / PIN</label>
+                            <input type="password" id="authPassword" class="neon-input" placeholder="Minimal 4 karakter" minlength="4" maxlength="24" required autocomplete="new-password">
+                        </div>
+
+                        <div class="input-group" id="confirmPasswordGroup" style="display:none;">
+                            <label for="authPasswordConfirm">KONFIRMASI KATA SANDI / PIN</label>
+                            <input type="password" id="authPasswordConfirm" class="neon-input" placeholder="Ulangi kata sandi / PIN" minlength="4" maxlength="24" autocomplete="new-password">
+                        </div>
+
+                        <div class="input-group" id="avatarPickerGroup" style="display:none;">
+                            <label>PILIH AVATAR ATAU UNGGAH DARI GALERI</label>
+                            <div class="avatar-picker" id="avatarPicker">
+                                <button type="button" class="avatar-option selected" data-avatar="🚀">🚀</button>
+                                <button type="button" class="avatar-option" data-avatar="👾">👾</button>
+                                <button type="button" class="avatar-option" data-avatar="🤖">🤖</button>
+                                <button type="button" class="avatar-option" data-avatar="⚡">⚡</button>
+                                <button type="button" class="avatar-option" data-avatar="🦊">🦊</button>
+                                <button type="button" class="avatar-option" data-avatar="👑">👑</button>
+                            </div>
+                            <div class="avatar-upload-row">
+                                <div class="avatar-preview-circle" id="registerAvatarPreview">🚀</div>
+                                <label for="registerAvatarFile" class="upload-gallery-btn">🖼️ PILIH FOTO GALERI</label>
+                                <input type="file" id="registerAvatarFile" accept="image/*" style="display:none;">
+                            </div>
+                        </div>
+
+                        <div id="authFeedback" class="auth-feedback"></div>
+
+                        <button type="submit" id="authSubmitBtn" class="btn-neon" style="width:100%; padding:11px;">MASUK KE ARENA</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Layar Mulai (Start Menu) -->
+            <div id="startOverlay" class="overlay hidden">
+                <h1 class="game-title">NEON CATCHER</h1>
+                <div class="overdrive-tag" id="welcomeCommanderTag">⚡ SELAMAT DATANG, KOMANDAN ⚡</div>
+
+                <!-- Kartu Profil & Ganti Foto Avatar Kapan Saja -->
+                <div class="profile-header-card">
+                    <div class="profile-header-left">
+                        <div class="profile-avatar-large" id="profileLargeAvatar">🚀</div>
+                        <div>
+                            <div id="profileDisplayName" style="font-family:'Orbitron',sans-serif; font-size:0.88rem; font-weight:800; color:#f8fafc;">Komandan</div>
+                            <div id="profileAvatarStatus" style="font-size:0.68rem; color:#94a3b8;">Avatar Aktif</div>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="profileAvatarFile" class="mini-neon-btn" style="cursor:pointer;">📷 GANTI FOTO</label>
+                        <input type="file" id="profileAvatarFile" accept="image/*" style="display:none;">
+                    </div>
+                </div>
+                
+                <!-- Statistik Akun Pemain -->
+                <div class="profile-stats-box">
+                    <div class="p-stat-item">
+                        <span>Rekor Akun</span>
+                        <strong id="profileBestScore">0</strong>
+                    </div>
+                    <div class="p-stat-item">
+                        <span>Total Skor</span>
+                        <strong id="profileTotalScore">0</strong>
+                    </div>
+                    <div class="p-stat-item">
+                        <span>Misi Selesai</span>
+                        <strong id="profileGamesPlayed">0</strong>
+                    </div>
+                </div>
+                
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <span class="legend-icon">⭐💎</span>
+                        <strong>Energi & Kristal</strong>
+                        <span>+10 / +30 Poin</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">🛡️🧲</span>
+                        <strong>Perisai & Magnet</strong>
+                        <span>Tahan Hit / Tarik</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">⏳💖</span>
+                        <strong>Slow-Mo & Nyawa</strong>
+                        <span>Perlambat / +1 ♥</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">☄️</span>
+                        <strong>Meteor Merah</strong>
+                        <span>Hindari (-1 ♥)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">🛸</span>
+                        <strong>Drone Plasma</strong>
+                        <span>Gerak Zig-Zag</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">⚡</span>
+                        <strong>Sinar Laser</strong>
+                        <span>Awas Garis Peringatan</span>
+                    </div>
+                </div>
+
+                <div class="overlay-btn-group">
+                    <button id="startBtn" class="btn-neon">MULAI MISI</button>
+                    <button id="menuLeaderboardBtn" class="btn-secondary-neon">🏆 PAPAN PERINGKAT GLOBAL</button>
+                </div>
+            </div>
+
+            <!-- Layar Papan Peringkat Global (Top 10 Leaderboard) -->
+            <div id="leaderboardOverlay" class="overlay hidden">
+                <h1 class="game-title" style="font-size:1.7rem;">PAPAN PERINGKAT</h1>
+                <div class="overdrive-tag">🏆 TOP 10 KOMANDAN KOSMIK 🏆</div>
+
+                <div class="leaderboard-card">
+                    <div id="leaderboardList" class="leaderboard-list">
+                        <p style="font-size:0.8rem; color:#94a3b8; padding:20px;">Memuat data peringkat...</p>
+                    </div>
+                </div>
+
+                <button id="closeLeaderboardBtn" class="btn-neon" style="padding:11px 30px;">KEMBALI</button>
+            </div>
+
+            <!-- Layar Jeda (Pause) -->
+            <div id="pauseOverlay" class="overlay hidden">
+                <h1 class="game-title">PERMAINAN DIJEDA</h1>
+                <p class="game-subtitle">Tarik napas sejenak, komandan. Energi kosmik menunggumu!</p>
+                <button id="resumeBtn" class="btn-neon">LANJUTKAN</button>
+            </div>
+
+            <!-- Layar Kalah (Game Over) -->
+            <div id="gameOverOverlay" class="overlay hidden">
+                <h1 class="game-title" style="background: linear-gradient(135deg, #ff007f, #ffe600); -webkit-background-clip: text;">MISI SELESAI</h1>
+                <p class="game-subtitle">Perisai pesawatmu kehabisan energi di sektor kosmik!</p>
+                
+                <div class="summary-card">
+                    <div class="gameover-commander-row">
+                        <div class="player-avatar-badge" id="gameOverAvatar">🚀</div>
+                        <span id="gameOverUsername" style="font-family:'Orbitron',sans-serif; font-size:0.82rem; font-weight:800; color:#e2e8f0;">Komandan</span>
+                    </div>
+                    <div id="newRecordBadge" class="new-record-pill" style="display:none;">🏆 REKOR BARU!</div>
+                    <p style="font-size:0.75rem; color:#94a3b8; letter-spacing:1px;">SKOR AKHIR</p>
+                    <div id="finalScoreDisplay" class="summary-main-score">0</div>
+                    <p style="font-size:0.75rem; color:#00f3ff;">Rekor Terbaik: <strong id="finalHighScore">0</strong></p>
+
+                    <div class="summary-stats-grid">
+                        <div class="s-stat">
+                            <span>Max Combo</span>
+                            <strong id="statMaxCombo">x1</strong>
+                        </div>
+                        <div class="s-stat">
+                            <span>Energi</span>
+                            <strong id="statStarsCaught">0</strong>
+                        </div>
+                        <div class="s-stat">
+                            <span>Level</span>
+                            <strong id="statLevelReached">1</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overlay-btn-group">
+                    <button id="restartBtn" class="btn-neon">MAIN LAGI</button>
+                    <button id="gameOverLeaderboardBtn" class="btn-secondary-neon">🏆 LIHAT PERINGKAT GLOBAL</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Tombol Kontrol Eksternal -->
+        <footer class="controls-bar">
+            <button id="btnLeft" class="control-btn" aria-label="Geser Kiri">◀ KIRI</button>
+            <button id="btnDash" class="control-btn dash-btn ready" aria-label="Neon Dash">
+                ⚡ DASH
+                <div id="dashCooldownBar" class="dash-cooldown-bar"></div>
+            </button>
+            <button id="btnRight" class="control-btn" aria-label="Geser Kanan">KANAN ▶</button>
+        </footer>
+        <div class="hint-text">Geser layar/mouse atau Panah/A-D • Tekan Spasi/Shift untuk Dash • P untuk Jeda</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * NEON CATCHER: OVERDRIVE (EDISI AKUN PEMAIN & PAPAN PERINGKAT CLOUD)
+         * Game Arcade HTML5 Canvas dengan Web Audio API Prosedural & Penyimpanan Akun Permanen
+         */
+
+        // --- Inisialisasi Firebase & Firestore ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'neon-catcher-overdrive';
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+            }
+        } catch (e) {
+            firebaseConfig = null;
+        }
+
+        let db = null;
+        let auth = null;
+        let firebaseUser = null;
+        let cloudInitPromise = null;
+        let isCloudReady = false;
+
+        if (firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+            } catch (e) {
+                console.warn('Inisialisasi Firebase dialihkan ke mode perangkat:', e);
+            }
+        }
+
+        // Helper Penyimpanan Cadangan Aman (untuk HP saat diakses di luar server preview)
+        const DEVICE_ACCOUNTS_KEY = 'neon_catcher_device_accounts_v1';
+        const DEVICE_SESSION_KEY = 'neon_catcher_device_session_v1';
+
+        function getDeviceAccountsMap() {
+            try {
+                const raw = window.localStorage ? window.localStorage.getItem(DEVICE_ACCOUNTS_KEY) : null;
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveDeviceAccount(accData) {
+            try {
+                if (!window.localStorage) return;
+                const map = getDeviceAccountsMap();
+                map[accData.usernameKey] = accData;
+                window.localStorage.setItem(DEVICE_ACCOUNTS_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        // Helper Timeout Promise agar HP tidak pernah macet di "Menghubungkan ke server..."
+        function withTimeout(promise, ms = 4000) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms))
+            ]);
+        }
+
+        // --- Elemen DOM ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        // Elemen Akun & Papan Peringkat
+        const hudAvatar = document.getElementById('hudAvatar');
+        const hudUsername = document.getElementById('hudUsername');
+        const hudAccountStatus = document.getElementById('hudAccountStatus');
+        const openLeaderboardBtn = document.getElementById('openLeaderboardBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        const authOverlay = document.getElementById('authOverlay');
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const authForm = document.getElementById('authForm');
+        const authUsernameInput = document.getElementById('authUsername');
+        const usernameAvailabilityBadge = document.getElementById('usernameAvailabilityBadge');
+        const authPasswordInput = document.getElementById('authPassword');
+        const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
+        const authPasswordConfirmInput = document.getElementById('authPasswordConfirm');
+        const avatarPickerGroup = document.getElementById('avatarPickerGroup');
+        const avatarPicker = document.getElementById('avatarPicker');
+        const registerAvatarPreview = document.getElementById('registerAvatarPreview');
+        const registerAvatarFile = document.getElementById('registerAvatarFile');
+        const authFeedback = document.getElementById('authFeedback');
+        const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+        const welcomeCommanderTag = document.getElementById('welcomeCommanderTag');
+        const profileLargeAvatar = document.getElementById('profileLargeAvatar');
+        const profileDisplayName = document.getElementById('profileDisplayName');
+        const profileAvatarStatus = document.getElementById('profileAvatarStatus');
+        const profileAvatarFile = document.getElementById('profileAvatarFile');
+        const profileBestScore = document.getElementById('profileBestScore');
+        const profileTotalScore = document.getElementById('profileTotalScore');
+        const profileGamesPlayed = document.getElementById('profileGamesPlayed');
+        const menuLeaderboardBtn = document.getElementById('menuLeaderboardBtn');
+        const gameOverLeaderboardBtn = document.getElementById('gameOverLeaderboardBtn');
+
+        const leaderboardOverlay = document.getElementById('leaderboardOverlay');
+        const leaderboardList = document.getElementById('leaderboardList');
+        const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const hudHighScore = document.getElementById('hudHighScore');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const comboBadge = document.getElementById('comboBadge');
+        const levelBadge = document.getElementById('levelBadge');
+        const overdriveLabel = document.getElementById('overdriveLabel');
+        const overdrivePct = document.getElementById('overdrivePct');
+        const overdriveBar = document.getElementById('overdriveBar');
+        const comboBar = document.getElementById('comboBar');
+        const activeBuffsBar = document.getElementById('activeBuffsBar');
+
+        const startOverlay = document.getElementById('startOverlay');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+        const gameOverAvatar = document.getElementById('gameOverAvatar');
+        const gameOverUsername = document.getElementById('gameOverUsername');
+        const finalScoreDisplay = document.getElementById('finalScoreDisplay');
+        const finalHighScore = document.getElementById('finalHighScore');
+        const newRecordBadge = document.getElementById('newRecordBadge');
+        const statMaxCombo = document.getElementById('statMaxCombo');
+        const statStarsCaught = document.getElementById('statStarsCaught');
+        const statLevelReached = document.getElementById('statLevelReached');
+
+        const startBtn = document.getElementById('startBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+        const btnDash = document.getElementById('btnDash');
+        const dashCooldownBar = document.getElementById('dashCooldownBar');
+
+        // --- Sistem Suara Prosedural Web Audio API ---
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol = 0.12, slideFreq = null, delay = 0) {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideFreq) {
+                    osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+                }
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function playSFX(effect, pitchBoost = 0) {
+            if (!soundEnabled) return;
+            switch (effect) {
+                case 'star':
+                    playTone(520 + pitchBoost * 45, 'triangle', 0.12, 0.14, 780 + pitchBoost * 55);
+                    break;
+                case 'gem':
+                    playTone(660 + pitchBoost * 40, 'sine', 0.12, 0.15, 990);
+                    playTone(990 + pitchBoost * 40, 'triangle', 0.18, 0.14, 1320, 0.06);
+                    break;
+                case 'powerup':
+                    playTone(440, 'sine', 0.12, 0.15, 660, 0);
+                    playTone(660, 'sine', 0.12, 0.15, 880, 0.08);
+                    playTone(880, 'triangle', 0.22, 0.18, 1180, 0.16);
+                    break;
+                case 'dash':
+                    playTone(320, 'sawtooth', 0.16, 0.12, 85);
+                    playTone(720, 'sine', 0.14, 0.1, 240);
+                    break;
+                case 'shield_block':
+                    playTone(280, 'square', 0.15, 0.14, 560);
+                    playTone(560, 'sine', 0.2, 0.14, 180, 0.05);
+                    break;
+                case 'hit':
+                    playTone(150, 'sawtooth', 0.28, 0.2, 42);
+                    playTone(95, 'square', 0.25, 0.18, 35);
+                    break;
+                case 'laser_warn':
+                    playTone(880, 'sine', 0.08, 0.06, 920);
+                    break;
+                case 'laser_fire':
+                    playTone(240, 'sawtooth', 0.3, 0.15, 65);
+                    break;
+                case 'overdrive':
+                    [440, 554, 659, 880, 1108].forEach((f, idx) => {
+                        playTone(f, 'triangle', 0.22, 0.15, f * 1.15, idx * 0.055);
+                    });
+                    break;
+                case 'wave_clear':
+                    [523, 659, 784, 1046].forEach((f, idx) => {
+                        playTone(f, 'sine', 0.2, 0.15, null, idx * 0.08);
+                    });
+                    break;
+                case 'gameover':
+                    playTone(392, 'sawtooth', 0.22, 0.16, 349, 0);
+                    playTone(349, 'sawtooth', 0.22, 0.16, 311, 0.2);
+                    playTone(293, 'sawtooth', 0.45, 0.18, 130, 0.4);
+                    break;
+            }
+        }
+
+        // --- Variabel Status Permainan ---
+        let gameState = 'AUTH'; // 'AUTH', 'START', 'PLAYING', 'PAUSED', 'GAMEOVER'
+        let score = 0;
+        let highScore = 0;
+        let level = 1;
+        let lives = 3;
+        const MAX_LIVES = 4;
+
+        // --- Status Akun Pemain Aktif ---
+        let authMode = 'login'; // 'login' atau 'register'
+        let selectedAvatar = '🚀';
+        let currentAccount = null; // { usernameKey, displayName, avatar, highScore, totalScore, highestLevel, gamesPlayed }
+        let allAccountsCache = []; // Cache Papan Peringkat dari Firestore
+        let previousOverlayBeforeLeaderboard = 'AUTH';
+
+        // Helper Render Avatar (Mendukung Emoji maupun Foto Data URL dari Galeri)
+        function isCustomImageAvatar(avatarVal) {
+            return typeof avatarVal === 'string' && avatarVal.startsWith('data:image/');
+        }
+
+        function renderAvatarHTML(avatarVal, altText = 'Avatar') {
+            if (isCustomImageAvatar(avatarVal)) {
+                return `<img src="${avatarVal}" alt="${altText}" class="avatar-img-circle">`;
+            }
+            return avatarVal || '🚀';
+        }
+
+        // Kompresi & Pemotongan Otomatis Foto Galeri menjadi Lingkaran Persegi 128x128px (JPEG ringan < 35KB)
+        function processImageFileToAvatar(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('File yang dipilih bukan gambar!'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const targetSize = 128;
+                        const offCanvas = document.createElement('canvas');
+                        offCanvas.width = targetSize;
+                        offCanvas.height = targetSize;
+                        const offCtx = offCanvas.getContext('2d');
+
+                        // Potong bagian tengah (Center Square Crop)
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+
+                        offCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+                        const compressedDataUrl = offCanvas.toDataURL('image/jpeg', 0.78);
+                        resolve(compressedDataUrl);
+                    };
+                    img.onerror = () => reject(new Error('Gagal memuat gambar yang dipilih!'));
+                    img.src = event.target.result;
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar!'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Fungsi Hash Sederhana untuk Keamanan Kata Sandi Pemain (dengan Fallback untuk Browser HP)
+        async function hashPassword(password) {
+            const salted = password + '_neon_overdrive_salt_2026';
+            try {
+                if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(salted);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {
+                // Lanjut ke fallback hash JS murni jika crypto.subtle dibatasi di browser HP
+            }
+
+            // Fallback Hash Deterministik untuk semua browser HP (HTTP / File / WebView)
+            let h1 = 0xdeadbeef ^ salted.length;
+            let h2 = 0x41c6ce57 ^ salted.length;
+            for (let i = 0; i < salted.length; i++) {
+                const ch = salted.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+        }
+
+        // Autentikasi Sistem Cloud & Pendengar Papan Peringkat Real-Time
+        function initCloudSystem() {
+            if (cloudInitPromise) return cloudInitPromise;
+
+            cloudInitPromise = (async () => {
+                // Muat daftar akun cadangan dari perangkat terlebih dahulu agar instan di HP
+                const deviceMap = getDeviceAccountsMap();
+                const initialDeviceList = Object.values(deviceMap);
+                if (initialDeviceList.length > 0) {
+                    initialDeviceList.sort((a, b) => (b.highScore || 0) - (a.highScore || 0));
+                    allAccountsCache = initialDeviceList;
+                }
+
+                if (auth && db) {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            const cred = await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 4500);
+                            firebaseUser = cred.user;
+                        } else {
+                            const cred = await withTimeout(signInAnonymously(auth), 4500);
+                            firebaseUser = cred.user;
+                        }
+                        isCloudReady = !!(db && firebaseUser);
+
+                        if (isCloudReady) {
+                            const accountsCol = collection(db, 'artifacts', appId, 'public', 'data', 'player_accounts');
+                            onSnapshot(accountsCol, (snapshot) => {
+                                const mergedMap = { ...getDeviceAccountsMap() };
+                                snapshot.forEach((docSnap) => {
+                                    const data = docSnap.data();
+                                    mergedMap[data.usernameKey] = data;
+                                    saveDeviceAccount(data);
+                                });
+                                const list = Object.values(mergedMap);
+                                list.sort((a, b) => (b.highScore || 0) - (a.highScore || 0));
+                                allAccountsCache = list;
+
+                                if (currentAccount) {
+                                    const updatedMe = list.find(acc => acc.usernameKey === currentAccount.usernameKey);
+                                    if (updatedMe) {
+                                        currentAccount = updatedMe;
+                                        highScore = currentAccount.highScore || 0;
+                                        refreshAccountUI();
+                                    }
+                                }
+                            }, (error) => {
+                                console.warn('Listener papan peringkat berjalan dalam mode perangkat:', error);
+                            });
+                        }
+                    } catch (err) {
+                        console.warn('Koneksi cloud lambat/tidak tersedia, mengaktifkan mode penyimpanan perangkat HP:', err);
+                        isCloudReady = false;
+                    }
+                }
+
+                // Pulihkan sesi akun secara otomatis agar tidak logout saat game diperbarui/dimuat ulang
+                await restoreRememberedSession();
+            })();
+
+            return cloudInitPromise;
+        }
+
+        // Simpan Sesi Login Aktif ke Cloud & Perangkat agar tahan pembaruan game
+        async function rememberActiveSession(usernameKey) {
+            try {
+                window.name = JSON.stringify({ neonCatcherSessionUser: usernameKey });
+            } catch (e) {}
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(DEVICE_SESSION_KEY, usernameKey);
+                }
+            } catch (e) {}
+
+            if (!isCloudReady || !db || !firebaseUser || !usernameKey) return;
+            try {
+                const sessionRef = doc(db, 'artifacts', appId, 'users', firebaseUser.uid, 'session_state', 'active');
+                await withTimeout(setDoc(sessionRef, {
+                    usernameKey: usernameKey,
+                    updatedAt: Date.now()
+                }), 3000);
+            } catch (err) {
+                console.warn('Sesi disimpan di perangkat:', err);
+            }
+        }
+
+        // Hapus Sesi Login Aktif saat Pemain Menekan Tombol Keluar
+        async function clearRememberedSession() {
+            try {
+                window.name = '';
+            } catch (e) {}
+            try {
+                if (window.localStorage) {
+                    window.localStorage.removeItem(DEVICE_SESSION_KEY);
+                }
+            } catch (e) {}
+
+            if (!isCloudReady || !db || !firebaseUser) return;
+            try {
+                const sessionRef = doc(db, 'artifacts', appId, 'users', firebaseUser.uid, 'session_state', 'active');
+                await withTimeout(setDoc(sessionRef, {
+                    usernameKey: null,
+                    updatedAt: Date.now()
+                }), 3000);
+            } catch (err) {}
+        }
+
+        // Pulihkan Akun Otomatis saat Halaman Dimuat / Game Diperbarui
+        async function restoreRememberedSession() {
+            try {
+                let rememberedKey = null;
+
+                // 1. Cek sesi tersimpan di Cloud jika terhubung
+                if (isCloudReady && db && firebaseUser) {
+                    try {
+                        const sessionRef = doc(db, 'artifacts', appId, 'users', firebaseUser.uid, 'session_state', 'active');
+                        const sessionSnap = await withTimeout(getDoc(sessionRef), 3000);
+                        if (sessionSnap.exists() && sessionSnap.data().usernameKey) {
+                            rememberedKey = sessionSnap.data().usernameKey;
+                        }
+                    } catch (e) {}
+                }
+
+                // 2. Cek penyimpanan sesi perangkat HP
+                if (!rememberedKey) {
+                    try {
+                        if (window.localStorage) {
+                            rememberedKey = window.localStorage.getItem(DEVICE_SESSION_KEY);
+                        }
+                    } catch (e) {}
+                }
+
+                // 3. Cadangan dari memori tab (window.name)
+                if (!rememberedKey && window.name) {
+                    try {
+                        const parsed = JSON.parse(window.name);
+                        if (parsed && parsed.neonCatcherSessionUser) {
+                            rememberedKey = parsed.neonCatcherSessionUser;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!rememberedKey) return;
+
+                let restoredAccount = null;
+                if (isCloudReady && db && firebaseUser) {
+                    try {
+                        const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_accounts', rememberedKey);
+                        const accountSnap = await withTimeout(getDoc(accountRef), 3000);
+                        if (accountSnap.exists()) {
+                            restoredAccount = accountSnap.data();
+                            saveDeviceAccount(restoredAccount);
+                        }
+                    } catch (e) {}
+                }
+
+                if (!restoredAccount) {
+                    const deviceMap = getDeviceAccountsMap();
+                    if (deviceMap[rememberedKey]) {
+                        restoredAccount = deviceMap[rememberedKey];
+                    }
+                }
+
+                if (restoredAccount) {
+                    currentAccount = restoredAccount;
+                    refreshAccountUI();
+                    authOverlay.classList.add('hidden');
+                    startOverlay.classList.remove('hidden');
+                    gameState = 'START';
+                }
+            } catch (err) {
+                console.warn('Gagal memulihkan sesi akun:', err);
+            }
+        }
+
+        // Pembaruan UI Profil Akun di Seluruh Layar
+        function refreshAccountUI() {
+            if (!currentAccount) {
+                hudAvatar.innerHTML = '🚀';
+                hudUsername.textContent = 'Belum Masuk Akun';
+                hudAccountStatus.textContent = 'Masuk untuk menyimpan skor permanen';
+                logoutBtn.classList.add('hidden');
+                highScore = 0;
+                hudHighScore.textContent = '0';
+                return;
+            }
+
+            const avatarHTML = renderAvatarHTML(currentAccount.avatar, currentAccount.displayName);
+            hudAvatar.innerHTML = avatarHTML;
+            hudUsername.textContent = currentAccount.displayName;
+            hudAccountStatus.textContent = `Rekor: ${currentAccount.highScore || 0} • Lvl Maks: ${currentAccount.highestLevel || 1}`;
+            logoutBtn.classList.remove('hidden');
+
+            welcomeCommanderTag.textContent = `⚡ SELAMAT DATANG, ${currentAccount.displayName.toUpperCase()} ⚡`;
+            profileLargeAvatar.innerHTML = avatarHTML;
+            profileDisplayName.textContent = currentAccount.displayName;
+            profileBestScore.textContent = currentAccount.highScore || 0;
+            profileTotalScore.textContent = currentAccount.totalScore || 0;
+            profileGamesPlayed.textContent = currentAccount.gamesPlayed || 0;
+
+            highScore = currentAccount.highScore || 0;
+            hudHighScore.textContent = highScore;
+        }
+
+        // Normalisasi Username ke Canonical Lowercase ID (Hanya huruf, angka, dan underscore)
+        function normalizeUsernameKey(rawName) {
+            return rawName.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        }
+
+        // Pengecekan Ketersediaan Username Real-Time (Anti-Duplikat saat Mengetik)
+        let availabilityCheckTimer = null;
+        let isCurrentUsernameAvailable = false;
+
+        async function checkUsernameAvailabilityLive() {
+            if (authMode !== 'register') {
+                usernameAvailabilityBadge.textContent = '';
+                return;
+            }
+
+            const rawVal = authUsernameInput.value.trim();
+            if (!rawVal) {
+                usernameAvailabilityBadge.textContent = '';
+                isCurrentUsernameAvailable = false;
+                return;
+            }
+
+            // Validasi format karakter ketat (hanya huruf, angka, underscore, tanpa spasi)
+            if (!/^[a-zA-Z0-9_]+$/.test(rawVal)) {
+                usernameAvailabilityBadge.style.color = '#fda4af';
+                usernameAvailabilityBadge.textContent = '⚠️ Hanya huruf, angka & _';
+                isCurrentUsernameAvailable = false;
+                return;
+            }
+
+            if (rawVal.length < 3 || rawVal.length > 16) {
+                usernameAvailabilityBadge.style.color = '#fda4af';
+                usernameAvailabilityBadge.textContent = '⚠️ 3 - 16 karakter';
+                isCurrentUsernameAvailable = false;
+                return;
+            }
+
+            const canonicalKey = normalizeUsernameKey(rawVal);
+
+            // Cek cepat dari cache lokal real-time terlebih dahulu
+            const existsInCache = allAccountsCache.some(acc => acc.usernameKey === canonicalKey);
+            if (existsInCache) {
+                usernameAvailabilityBadge.style.color = '#ff4d8d';
+                usernameAvailabilityBadge.textContent = '⛔ Sudah terdaftar!';
+                isCurrentUsernameAvailable = false;
+                return;
+            }
+
+            usernameAvailabilityBadge.style.color = '#38bdf8';
+            usernameAvailabilityBadge.textContent = '⏳ Memeriksa...';
+
+            if (!isCloudReady || !db || !firebaseUser) {
+                usernameAvailabilityBadge.style.color = '#00ff88';
+                usernameAvailabilityBadge.textContent = '✅ Tersedia & unik';
+                isCurrentUsernameAvailable = true;
+                return;
+            }
+
+            try {
+                const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_accounts', canonicalKey);
+                const snap = await withTimeout(getDoc(accountRef), 2500);
+                // Pastikan input belum berubah selama proses pengecekan async
+                if (normalizeUsernameKey(authUsernameInput.value) !== canonicalKey) return;
+
+                if (snap.exists()) {
+                    usernameAvailabilityBadge.style.color = '#ff4d8d';
+                    usernameAvailabilityBadge.textContent = '⛔ Sudah terdaftar!';
+                    isCurrentUsernameAvailable = false;
+                } else {
+                    usernameAvailabilityBadge.style.color = '#00ff88';
+                    usernameAvailabilityBadge.textContent = '✅ Tersedia & unik';
+                    isCurrentUsernameAvailable = true;
+                }
+            } catch (err) {
+                usernameAvailabilityBadge.style.color = '#00ff88';
+                usernameAvailabilityBadge.textContent = '✅ Siap didaftarkan';
+                isCurrentUsernameAvailable = true;
+            }
+        }
+
+        authUsernameInput.addEventListener('input', () => {
+            clearTimeout(availabilityCheckTimer);
+            availabilityCheckTimer = setTimeout(checkUsernameAvailabilityLive, 260);
+        });
+
+        // Tab Login vs Daftar Akun
+        tabLogin.addEventListener('click', () => {
+            authMode = 'login';
+            tabLogin.classList.add('active');
+            tabRegister.classList.remove('active');
+            confirmPasswordGroup.style.display = 'none';
+            authPasswordConfirmInput.required = false;
+            authPasswordConfirmInput.value = '';
+            avatarPickerGroup.style.display = 'none';
+            usernameAvailabilityBadge.textContent = '';
+            authSubmitBtn.textContent = 'MASUK KE ARENA';
+            authFeedback.textContent = '';
+        });
+
+        tabRegister.addEventListener('click', () => {
+            authMode = 'register';
+            tabRegister.classList.add('active');
+            tabLogin.classList.remove('active');
+            confirmPasswordGroup.style.display = 'flex';
+            authPasswordConfirmInput.required = true;
+            avatarPickerGroup.style.display = 'flex';
+            authSubmitBtn.textContent = 'DAFTAR & MAIN';
+            authFeedback.textContent = '';
+            checkUsernameAvailabilityLive();
+        });
+
+        // Pemilih Avatar Emoji Bawaan
+        avatarPicker.addEventListener('click', (e) => {
+            const btn = e.target.closest('.avatar-option');
+            if (!btn) return;
+            document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedAvatar = btn.dataset.avatar;
+            registerAvatarPreview.innerHTML = selectedAvatar;
+            registerAvatarFile.value = '';
+        });
+
+        // Unggah & Pratinjau Foto Galeri saat Pendaftaran Akun
+        registerAvatarFile.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                authFeedback.className = 'auth-feedback success';
+                authFeedback.textContent = 'Memproses & mengompresi foto avatar...';
+                const compressedAvatar = await processImageFileToAvatar(file);
+                selectedAvatar = compressedAvatar;
+                document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+                registerAvatarPreview.innerHTML = renderAvatarHTML(compressedAvatar, 'Pratinjau Avatar');
+                authFeedback.textContent = 'Foto avatar siap digunakan!';
+            } catch (err) {
+                authFeedback.className = 'auth-feedback';
+                authFeedback.textContent = err.message || 'Gagal memilih foto dari galeri.';
+            }
+        });
+
+        // Ganti Foto Avatar Kapan Saja Setelah Masuk Akun (di Menu Utama)
+        profileAvatarFile.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !currentAccount) return;
+            try {
+                profileAvatarStatus.textContent = 'Mengunggah foto baru...';
+                const compressedAvatar = await processImageFileToAvatar(file);
+                currentAccount.avatar = compressedAvatar;
+                refreshAccountUI();
+
+                if (db && firebaseUser) {
+                    const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_accounts', currentAccount.usernameKey);
+                    await updateDoc(accountRef, {
+                        avatar: compressedAvatar,
+                        updatedAt: Date.now()
+                    });
+                }
+                playSFX('powerup');
+                profileAvatarStatus.textContent = 'Foto berhasil diperbarui!';
+            } catch (err) {
+                console.error('Gagal mengganti foto profil:', err);
+                profileAvatarStatus.textContent = 'Gagal memperbarui foto.';
+            } finally {
+                profileAvatarFile.value = '';
+            }
+        });
+
+        // Proses Submit Masuk / Daftar Akun
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            initAudio();
+
+            const rawUsername = authUsernameInput.value.trim();
+            const password = authPasswordInput.value;
+            const confirmPassword = authPasswordConfirmInput.value;
+
+            // Validasi Format Ketat Username (Huruf, Angka, Underscore, 3-16 Karakter)
+            if (!/^[a-zA-Z0-9_]{3,16}$/.test(rawUsername)) {
+                authFeedback.className = 'auth-feedback';
+                authFeedback.textContent = 'Username harus 3-16 karakter (hanya huruf, angka, atau underscore tanpa spasi)!';
+                return;
+            }
+            if (password.length < 4) {
+                authFeedback.className = 'auth-feedback';
+                authFeedback.textContent = 'Kata sandi / PIN minimal 4 karakter!';
+                return;
+            }
+            if (authMode === 'register' && password !== confirmPassword) {
+                authFeedback.className = 'auth-feedback';
+                authFeedback.textContent = 'Konfirmasi kata sandi / PIN tidak cocok! Periksa kembali.';
+                return;
+            }
+
+            const usernameKey = normalizeUsernameKey(rawUsername);
+
+            authSubmitBtn.disabled = true;
+            authFeedback.className = 'auth-feedback success';
+            authFeedback.textContent = authMode === 'login' ? 'Memverifikasi akun...' : 'Mendaftarkan akun unik...';
+
+            // Tunggu koneksi cloud maksimal 3.5 detik, jika belum terhubung lanjutkan otomatis dengan penyimpanan perangkat HP
+            if (!isCloudReady) {
+                try {
+                    await withTimeout(initCloudSystem(), 3500);
+                } catch (e) {}
+            }
+
+            try {
+                const pwdHash = await hashPassword(password);
+                const deviceMap = getDeviceAccountsMap();
+
+                if (authMode === 'register') {
+                    // Cek duplikat di penyimpanan perangkat lebih dulu
+                    if (deviceMap[usernameKey]) {
+                        throw new Error('USERNAME_TAKEN');
+                    }
+
+                    const newAccountData = {
+                        usernameKey,
+                        displayName: rawUsername,
+                        passwordHash: pwdHash,
+                        avatar: selectedAvatar,
+                        highScore: 0,
+                        totalScore: 0,
+                        highestLevel: 1,
+                        gamesPlayed: 0,
+                        createdAt: Date.now(),
+                        updatedAt: Date.now()
+                    };
+
+                    if (isCloudReady && db && firebaseUser) {
+                        try {
+                            const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_accounts', usernameKey);
+                            await withTimeout(runTransaction(db, async (transaction) => {
+                                const existingDoc = await transaction.get(accountRef);
+                                if (existingDoc.exists()) {
+                                    throw new Error('USERNAME_TAKEN');
+                                }
+                                transaction.set(accountRef, newAccountData);
+                            }), 4500);
+                        } catch (cloudErr) {
+                            if (cloudErr && cloudErr.message === 'USERNAME_TAKEN') {
+                                throw cloudErr;
+                            }
+                            console.warn('Menyimpan akun baru ke penyimpanan perangkat HP:', cloudErr);
+                        }
+                    }
+
+                    saveDeviceAccount(newAccountData);
+                    if (!allAccountsCache.some(a => a.usernameKey === usernameKey)) {
+                        allAccountsCache.push(newAccountData);
+                    }
+                    currentAccount = newAccountData;
+                } else {
+                    let existingData = null;
+
+                    if (isCloudReady && db && firebaseUser) {
+                        try {
+                            const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_accounts', usernameKey);
+                            const docSnap = await withTimeout(getDoc(accountRef), 4000);
+                            if (docSnap.exists()) {
+                                existingData = docSnap.data();
+                                saveDeviceAccount(existingData);
+                            }
+                        } catch (cloudErr) {
+                            console.warn('Membaca akun dari penyimpanan perangkat HP:', cloudErr);
+                        }
+                    }
+
+                    if (!existingData && deviceMap[usernameKey]) {
+                        existingData = deviceMap[usernameKey];
+                    }
+
+                    if (!existingData) {
+                        authFeedback.className = 'auth-feedback';
+                        authFeedback.textContent = `Akun "${rawUsername}" belum ditemukan! Silakan pilih tab "Daftar Baru" untuk membuat akun.`;
+                        authSubmitBtn.disabled = false;
+                        return;
+                    }
+
+                    if (existingData.passwordHash !== pwdHash) {
+                        authFeedback.className = 'auth-feedback';
+                        authFeedback.textContent = 'Kata sandi / PIN salah! Periksa kembali kata sandimu.';
+                        authSubmitBtn.disabled = false;
+                        return;
+                    }
+
+                    currentAccount = existingData;
+                }
+
+                playSFX('powerup');
+                authFeedback.textContent = '';
+                usernameAvailabilityBadge.textContent = '';
+                authPasswordInput.value = '';
+                authPasswordConfirmInput.value = '';
+                await rememberActiveSession(currentAccount.usernameKey);
+                refreshAccountUI();
+
+                authOverlay.classList.add('hidden');
+                startOverlay.classList.remove('hidden');
+                gameState = 'START';
+            } catch (err) {
+                if (err && err.message === 'USERNAME_TAKEN') {
+                    authFeedback.className = 'auth-feedback';
+                    authFeedback.textContent = `⛔ Nama "${rawUsername}" sudah terdaftar! Gunakan nama lain atau masuk di tab "Masuk Akun".`;
+                    usernameAvailabilityBadge.style.color = '#ff4d8d';
+                    usernameAvailabilityBadge.textContent = '⛔ Sudah terdaftar!';
+                } else {
+                    console.error(err);
+                    authFeedback.className = 'auth-feedback';
+                    authFeedback.textContent = 'Gagal memproses akun. Silakan coba tekan tombol sekali lagi.';
+                }
+            } finally {
+                authSubmitBtn.disabled = false;
+            }
+        });
+
+        // Tombol Keluar / Ganti Akun
+        logoutBtn.addEventListener('click', async () => {
+            if (gameState === 'PLAYING') {
+                gameState = 'AUTH';
+            }
+            await clearRememberedSession();
+            currentAccount = null;
+            refreshAccountUI();
+            startOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            leaderboardOverlay.classList.add('hidden');
+            authOverlay.classList.remove('hidden');
+            gameState = 'AUTH';
+        });
+
+        // Tampilan Papan Peringkat Global (Top 10)
+        function renderLeaderboard() {
+            if (!allAccountsCache || allAccountsCache.length === 0) {
+                leaderboardList.innerHTML = `<p style="font-size:0.8rem; color:#94a3b8; padding:18px;">Belum ada catatan skor. Jadilah komandan pertama di puncak peringkat!</p>`;
+                return;
+            }
+
+            const top10 = allAccountsCache.slice(0, 10);
+            leaderboardList.innerHTML = top10.map((acc, index) => {
+                const rank = index + 1;
+                const rankClass = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                const isMe = currentAccount && acc.usernameKey === currentAccount.usernameKey;
+
+                return `
+                    <div class="lb-row ${isMe ? 'me' : ''}">
+                        <div class="lb-left">
+                            <span class="lb-rank ${rankClass}">${medal}</span>
+                            <div class="lb-avatar-wrap">${renderAvatarHTML(acc.avatar, acc.displayName)}</div>
+                            <div class="lb-player-info">
+                                <span class="lb-player-name">${acc.displayName} ${isMe ? '(Kamu)' : ''}</span>
+                                <span class="lb-player-meta">Lvl Maks: ${acc.highestLevel || 1} • Misi: ${acc.gamesPlayed || 0}</span>
+                            </div>
+                        </div>
+                        <span class="lb-score">${acc.highScore || 0}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLeaderboard() {
+            if (gameState === 'PLAYING') {
+                togglePause();
+            }
+            if (!authOverlay.classList.contains('hidden')) previousOverlayBeforeLeaderboard = 'AUTH';
+            else if (!startOverlay.classList.contains('hidden')) previousOverlayBeforeLeaderboard = 'START';
+            else if (!gameOverOverlay.classList.contains('hidden')) previousOverlayBeforeLeaderboard = 'GAMEOVER';
+            else if (!pauseOverlay.classList.contains('hidden')) previousOverlayBeforeLeaderboard = 'PAUSED';
+
+            authOverlay.classList.add('hidden');
+            startOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+
+            renderLeaderboard();
+            leaderboardOverlay.classList.remove('hidden');
+        }
+
+        openLeaderboardBtn.addEventListener('click', openLeaderboard);
+        menuLeaderboardBtn.addEventListener('click', openLeaderboard);
+        gameOverLeaderboardBtn.addEventListener('click', openLeaderboard);
+
+        closeLeaderboardBtn.addEventListener('click', () => {
+            leaderboardOverlay.classList.add('hidden');
+            if (previousOverlayBeforeLeaderboard === 'AUTH') authOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeLeaderboard === 'START') startOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeLeaderboard === 'GAMEOVER') gameOverOverlay.classList.remove('hidden');
+            else if (previousOverlayBeforeLeaderboard === 'PAUSED') pauseOverlay.classList.remove('hidden');
+        });
+
+        // Simpan Statistik & Rekor Permanen ke Akun Pemain di Cloud
+        // Simpan Statistik & Rekor Permanen ke Akun Pemain di Cloud & Perangkat
+        async function saveProgressToAccount(finalRunScore, finalRunLevel) {
+            if (!currentAccount) return;
+            try {
+                const newBest = Math.max(currentAccount.highScore || 0, finalRunScore);
+                const newTotal = (currentAccount.totalScore || 0) + finalRunScore;
+                const newHighestLvl = Math.max(currentAccount.highestLevel || 1, finalRunLevel);
+                const newGamesCount = (currentAccount.gamesPlayed || 0) + 1;
+
+                currentAccount.highScore = newBest;
+                currentAccount.totalScore = newTotal;
+                currentAccount.highestLevel = newHighestLvl;
+                currentAccount.gamesPlayed = newGamesCount;
+                currentAccount.updatedAt = Date.now();
+
+                saveDeviceAccount(currentAccount);
+                refreshAccountUI();
+
+                if (isCloudReady && db && firebaseUser) {
+                    const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_accounts', currentAccount.usernameKey);
+                    await withTimeout(setDoc(accountRef, currentAccount, { merge: true }), 4000);
+                }
+            } catch (err) {
+                console.warn('Skor disimpan di perangkat HP:', err);
+            }
+        }
+
+        // Statistik Sesi
+        let maxComboReached = 1;
+        let starsCaughtCount = 0;
+
+        // Sistem Combo & Overdrive
+        let combo = 1;
+        let comboTimer = 0;
+        const MAX_COMBO_TIME = 3.2; // detik
+        let feverGauge = 0; // 0 - 100
+        let isOverdrive = false;
+        let overdriveTimer = 0;
+        const OVERDRIVE_DURATION = 7.0;
+
+        // Power-Up Aktif
+        let hasShield = false;
+        let magnetTimer = 0;
+        let slowMoTimer = 0;
+
+        // Gelombang Hujan Meteor (Meteor Shower)
+        let nextShowerScore = 500;
+        let isMeteorShower = false;
+        let showerTimer = 0;
+        const SHOWER_DURATION = 6.5;
+
+        // Efek Layar & Timer
+        let lastTime = 0;
+        let spawnTimer = 0;
+        let laserSpawnTimer = 0;
+        let screenShake = 0;
+        let flashAlpha = 0;
+        let flashColor = '#ffffff';
+
+        // --- Entitas Pemain ---
+        const player = {
+            x: 0,
+            y: 0,
+            prevX: 0,
+            width: 88,
+            height: 16,
+            speed: 500,
+            vx: 0,
+            tilt: 0,
+            color: '#00f3ff',
+            trail: [],
+            // Kemampuan Neon Dash
+            dashCooldown: 0,
+            dashMaxCooldown: 2.2,
+            dashTimer: 0,
+            dashDuration: 0.18,
+            dashDir: 0
+        };
+
+        // --- Koleksi Objek ---
+        let items = [];
+        let lasers = [];
+        let particles = [];
+        let floatingTexts = [];
+        let bgStars = [];
+        let bgGridOffset = 0;
+
+        // --- Kontrol Input ---
+        const keys = { left: false, right: false };
+        let pointerActive = false;
+        let lastMoveDir = 1;
+
+        // --- Pengaturan Kanvas Responsif ---
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            player.width = Math.max(76, Math.min(100, canvas.width * 0.21));
+            player.y = canvas.height - 42;
+            if (player.x === 0 || player.x > canvas.width - player.width) {
+                player.x = (canvas.width - player.width) / 2;
+            }
+            player.prevX = player.x;
+            initBgStars();
+        }
+
+        function initBgStars() {
+            bgStars = [];
+            for (let i = 0; i < 60; i++) {
+                const layer = Math.floor(Math.random() * 3) + 1; // 1 (jauh) - 3 (dekat)
+                bgStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: layer * 0.9,
+                    speed: layer * 24,
+                    alpha: 0.2 + layer * 0.22,
+                    layer: layer
+                });
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // --- Pemicu Neon Dash ---
+        function triggerDash() {
+            if (gameState !== 'PLAYING' || player.dashCooldown > 0 || player.dashTimer > 0) return;
+
+            let dir = 0;
+            if (keys.left) dir = -1;
+            else if (keys.right) dir = 1;
+            else dir = lastMoveDir;
+
+            player.dashDir = dir;
+            player.dashTimer = player.dashDuration;
+            player.dashCooldown = player.dashMaxCooldown;
+
+            playSFX('dash');
+            createParticles(player.x + player.width / 2, player.y + 8, '#00f3ff', 14);
+            createFloatingText(player.x + player.width / 2, player.y - 16, 'DASH!', '#00f3ff');
+        }
+
+        // --- Event Listener Keyboard ---
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = true;
+                lastMoveDir = -1;
+                btnLeft.classList.add('active');
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = true;
+                lastMoveDir = 1;
+                btnRight.classList.add('active');
+            }
+            if (e.key === ' ' || e.key === 'Shift') {
+                if (gameState === 'PLAYING') {
+                    e.preventDefault();
+                    triggerDash();
+                }
+            }
+            if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+                if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                    togglePause();
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = false;
+                btnLeft.classList.remove('active');
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = false;
+                btnRight.classList.remove('active');
+            }
+        });
+
+        // --- Event Listener Sentuhan & Mouse pada Kanvas ---
+        function movePlayerToPointer(clientX) {
+            if (gameState !== 'PLAYING' || player.dashTimer > 0) return;
+            const rect = canvas.getBoundingClientRect();
+            const targetX = clientX - rect.left - player.width / 2;
+            const clampedX = Math.max(8, Math.min(canvas.width - player.width - 8, targetX));
+            if (Math.abs(clampedX - player.x) > 1) {
+                lastMoveDir = clampedX > player.x ? 1 : -1;
+            }
+            player.x = clampedX;
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (gameState === 'PLAYING') movePlayerToPointer(e.clientX);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            pointerActive = true;
+            if (e.touches.length > 0) movePlayerToPointer(e.touches[0].clientX);
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (pointerActive && e.touches.length > 0) movePlayerToPointer(e.touches[0].clientX);
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => { pointerActive = false; });
+
+        // --- Tombol Kontrol Eksternal ---
+        const bindDirBtn = (btn, dir, dirNum) => {
+            const down = (e) => {
+                e.preventDefault();
+                keys[dir] = true;
+                lastMoveDir = dirNum;
+                btn.classList.add('active');
+            };
+            const up = (e) => {
+                e.preventDefault();
+                keys[dir] = false;
+                btn.classList.remove('active');
+            };
+            btn.addEventListener('mousedown', down);
+            btn.addEventListener('mouseup', up);
+            btn.addEventListener('mouseleave', up);
+            btn.addEventListener('touchstart', down, { passive: false });
+            btn.addEventListener('touchend', up, { passive: false });
+        };
+
+        bindDirBtn(btnLeft, 'left', -1);
+        bindDirBtn(btnRight, 'right', 1);
+
+        btnDash.addEventListener('mousedown', (e) => { e.preventDefault(); triggerDash(); });
+        btnDash.addEventListener('touchstart', (e) => { e.preventDefault(); triggerDash(); }, { passive: false });
+
+        // --- Tombol Jeda & Suara ---
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                pauseOverlay.classList.remove('hidden');
+                pauseBtn.textContent = '▶️';
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                pauseOverlay.classList.add('hidden');
+                pauseBtn.textContent = '⏸️';
+                lastTime = performance.now();
+            }
+        }
+
+        pauseBtn.addEventListener('click', togglePause);
+        resumeBtn.addEventListener('click', togglePause);
+
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // --- Partikel & Teks Melayang ---
+        function createParticles(x, y, color, count = 16, speedScale = 1) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (Math.random() * 210 + 50) * speedScale;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: Math.random() * 3.8 + 1.5,
+                    color,
+                    alpha: 1,
+                    decay: Math.random() * 1.4 + 1.1
+                });
+            }
+        }
+
+        function createFloatingText(x, y, text, color, scale = 1) {
+            floatingTexts.push({
+                x: Math.max(45, Math.min(canvas.width - 45, x)),
+                y,
+                text,
+                color,
+                scale,
+                alpha: 1,
+                vy: -70
+            });
+        }
+
+        function triggerFlash(color, alpha = 0.25) {
+            flashColor = color;
+            flashAlpha = alpha;
+        }
+
+        // --- Aktivasi Overdrive Mode ---
+        function activateOverdrive() {
+            isOverdrive = true;
+            overdriveTimer = OVERDRIVE_DURATION;
+            feverGauge = 100;
+            playSFX('overdrive');
+            triggerFlash('#ffe600', 0.35);
+            screenShake = 10;
+
+            document.body.classList.add('overdrive-bg');
+            container.classList.add('overdrive-active');
+            overdriveLabel.textContent = '🔥 OVERDRIVE AKTIF!';
+            overdriveLabel.style.color = '#ffe600';
+
+            createFloatingText(canvas.width / 2, canvas.height * 0.42, '⚡ OVERDRIVE MODE! (2X SKOR) ⚡', '#ffe600', 1.15);
+
+            // Ubah semua meteor & drone yang sedang jatuh menjadi Bola Emas Bonus!
+            items.forEach(item => {
+                if (item.type === 'meteor' || item.type === 'drone') {
+                    item.type = 'gold_orb';
+                    item.color = '#ffe600';
+                    item.radius = 14;
+                    createParticles(item.x, item.y, '#ffe600', 10, 0.7);
+                }
+            });
+            // Hapus laser aktif saat Overdrive dimulai
+            lasers = [];
+        }
+
+        function endOverdrive() {
+            isOverdrive = false;
+            feverGauge = 0;
+            document.body.classList.remove('overdrive-bg');
+            container.classList.remove('overdrive-active');
+            overdriveLabel.textContent = '⚡ OVERDRIVE';
+            overdriveLabel.style.color = '#f472b6';
+        }
+
+        // --- Pemunculan Objek & Rintangan ---
+        function spawnItem() {
+            const margin = 30;
+            const x = Math.random() * (canvas.width - margin * 2) + margin;
+            const rand = Math.random();
+
+            // Jika sedang dalam gelombang Hujan Meteor
+            if (isMeteorShower && !isOverdrive) {
+                const isDrone = level >= 2 && Math.random() < 0.25;
+                items.push({
+                    x,
+                    y: -25,
+                    startX: x,
+                    radius: isDrone ? 15 : 16,
+                    type: isDrone ? 'drone' : 'meteor',
+                    color: isDrone ? '#ff5500' : '#ff007f',
+                    speed: (165 + level * 15) + Math.random() * 35,
+                    rotation: 0,
+                    rotSpeed: (Math.random() - 0.5) * 5,
+                    wavePhase: Math.random() * Math.PI * 2
+                });
+                return;
+            }
+
+            // Peluang Power-Up (~9%)
+            if (rand < 0.09) {
+                const pRand = Math.random();
+                let pType = 'shield';
+                let pColor = '#00f3ff';
+                if (pRand < 0.30) { pType = 'shield'; pColor = '#00f3ff'; }
+                else if (pRand < 0.60) { pType = 'magnet'; pColor = '#b537f2'; }
+                else if (pRand < 0.85) { pType = 'slowmo'; pColor = '#00ff88'; }
+                else { pType = 'heart'; pColor = '#ff2a85'; }
+
+                items.push({
+                    x, y: -25, radius: 15,
+                    type: pType, color: pColor,
+                    speed: 135 + level * 10,
+                    rotation: 0, rotSpeed: 2.5
+                });
+                return;
+            }
+
+            // Jika Mode Overdrive aktif, hanya muncul Bintang & Bola Emas Bonus!
+            if (isOverdrive) {
+                const isGold = Math.random() < 0.45;
+                items.push({
+                    x, y: -25,
+                    radius: isGold ? 15 : 14,
+                    type: isGold ? 'gold_orb' : 'star',
+                    color: '#ffe600',
+                    speed: 165 + level * 12,
+                    rotation: 0,
+                    rotSpeed: 4
+                });
+                return;
+            }
+
+            // Distribusi Normal (Bintang, Kristal, Meteor, Drone)
+            const hazardChance = Math.min(0.54, 0.26 + (level - 1) * 0.035);
+            const gemChance = 0.15;
+
+            if (rand < 0.09 + hazardChance) {
+                // Munculkan Drone Zig-Zag mulai Level 2
+                const isDrone = level >= 2 && Math.random() < Math.min(0.45, 0.18 + (level - 2) * 0.05);
+                items.push({
+                    x,
+                    y: -25,
+                    startX: x,
+                    radius: isDrone ? 15 : 16,
+                    type: isDrone ? 'drone' : 'meteor',
+                    color: isDrone ? '#ff6b00' : '#ff007f',
+                    speed: (145 + (level - 1) * 16) + Math.random() * 28,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 4.5,
+                    wavePhase: Math.random() * Math.PI * 2
+                });
+            } else if (rand < 0.09 + hazardChance + gemChance) {
+                items.push({
+                    x, y: -25, radius: 13,
+                    type: 'gem', color: '#00f3ff',
+                    speed: 160 + (level - 1) * 15,
+                    rotation: 0, rotSpeed: 3.5
+                });
+            } else {
+                items.push({
+                    x, y: -25, radius: 14,
+                    type: 'star', color: '#ffe600',
+                    speed: 130 + (level - 1) * 14,
+                    rotation: 0, rotSpeed: 3
+                });
+            }
+        }
+
+        // --- Pemunculan Sinar Laser Vertikal (Level 3+) ---
+        function spawnLaser() {
+            if (level < 3 || isOverdrive || isMeteorShower) return;
+            const margin = 45;
+            const lx = Math.random() * (canvas.width - margin * 2) + margin;
+            lasers.push({
+                x: lx,
+                width: 26,
+                state: 'warning', // 'warning' -> 'firing'
+                timer: 1.25,      // 1.25 detik peringatan
+                fireDuration: 0.45,
+                hasHit: false
+            });
+            playSFX('laser_warn');
+        }
+
+        // --- Pembaruan Tampilan HUD ---
+        function updateHUD() {
+            scoreDisplay.textContent = score;
+            hudHighScore.textContent = highScore;
+            levelBadge.textContent = `LVL ${level}`;
+            livesDisplay.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - lives));
+
+            // Combo Badge
+            comboBadge.textContent = `x${combo}`;
+            if (combo > 1) {
+                comboBadge.classList.remove('inactive');
+            } else {
+                comboBadge.classList.add('inactive');
+            }
+
+            // Meteran Overdrive & Combo
+            if (isOverdrive) {
+                const pct = Math.max(0, Math.round((overdriveTimer / OVERDRIVE_DURATION) * 100));
+                overdriveBar.style.width = `${pct}%`;
+                overdrivePct.textContent = `${overdriveTimer.toFixed(1)}s`;
+            } else {
+                overdriveBar.style.width = `${Math.min(100, Math.round(feverGauge))}%`;
+                overdrivePct.textContent = `${Math.min(100, Math.round(feverGauge))}%`;
+            }
+
+            const comboPct = combo > 1 ? Math.max(0, (comboTimer / MAX_COMBO_TIME) * 100) : 0;
+            comboBar.style.width = `${comboPct}%`;
+
+            // Tombol Dash Cooldown
+            if (player.dashCooldown > 0) {
+                btnDash.classList.remove('ready');
+                const readyPct = Math.max(0, 100 - (player.dashCooldown / player.dashMaxCooldown) * 100);
+                dashCooldownBar.style.width = `${readyPct}%`;
+            } else {
+                btnDash.classList.add('ready');
+                dashCooldownBar.style.width = '100%';
+            }
+
+            // Daftar Buff Aktif
+            let buffsHTML = '';
+            if (hasShield) {
+                buffsHTML += `<span class="buff-pill" style="background:rgba(0,243,255,0.18); border:1px solid #00f3ff; color:#00f3ff;">🛡️ PERISAI AKTIF</span>`;
+            }
+            if (magnetTimer > 0) {
+                buffsHTML += `<span class="buff-pill" style="background:rgba(181,55,242,0.22); border:1px solid #d8b4fe; color:#e9d5ff;">🧲 MAGNET ${magnetTimer.toFixed(1)}s</span>`;
+            }
+            if (slowMoTimer > 0) {
+                buffsHTML += `<span class="buff-pill" style="background:rgba(0,255,136,0.18); border:1px solid #00ff88; color:#6ee7b7;">⏳ SLOW-MO ${slowMoTimer.toFixed(1)}s</span>`;
+            }
+            if (isMeteorShower) {
+                buffsHTML += `<span class="buff-pill" style="background:rgba(255,0,127,0.22); border:1px solid #ff007f; color:#fda4af;">☄️ HUJAN METEOR ${showerTimer.toFixed(1)}s</span>`;
+            }
+            activeBuffsBar.innerHTML = buffsHTML;
+        }
+
+        // --- Reset Combo ---
+        function resetCombo() {
+            if (combo > 1) {
+                combo = 1;
+                comboTimer = 0;
+            }
+        }
+
+        // --- Penanganan Terkena Serangan ---
+        function handleDamage(hitX, hitY) {
+            // Kebal saat sedang Dash atau Overdrive
+            if (player.dashTimer > 0 || isOverdrive) return;
+
+            resetCombo();
+
+            // Jika punya Perisai Energi
+            if (hasShield) {
+                hasShield = false;
+                playSFX('shield_block');
+                screenShake = 8;
+                triggerFlash('#00f3ff', 0.25);
+                createParticles(hitX, hitY, '#00f3ff', 28);
+                createFloatingText(hitX, hitY - 15, 'PERISAI MENAHAN!', '#00f3ff');
+                updateHUD();
+                return;
+            }
+
+            lives -= 1;
+            screenShake = 14;
+            playSFX('hit');
+            triggerFlash('#ff007f', 0.3);
+            createParticles(hitX, hitY, '#ff007f', 30);
+            createFloatingText(hitX, hitY - 15, '-1 ♥', '#ff007f', 1.1);
+            updateHUD();
+
+            if (lives <= 0) {
+                endGame();
+            }
+        }
+
+        // --- Mulai & Akhir Permainan ---
+        function startGame() {
+            if (!currentAccount) {
+                authOverlay.classList.remove('hidden');
+                startOverlay.classList.add('hidden');
+                gameState = 'AUTH';
+                return;
+            }
+            initAudio();
+            score = 0;
+            level = 1;
+            lives = 3;
+            maxComboReached = 1;
+            starsCaughtCount = 0;
+
+            combo = 1;
+            comboTimer = 0;
+            feverGauge = 0;
+            isOverdrive = false;
+            overdriveTimer = 0;
+            document.body.classList.remove('overdrive-bg');
+            container.classList.remove('overdrive-active');
+
+            hasShield = false;
+            magnetTimer = 0;
+            slowMoTimer = 0;
+
+            nextShowerScore = 500;
+            isMeteorShower = false;
+            showerTimer = 0;
+
+            items = [];
+            lasers = [];
+            particles = [];
+            floatingTexts = [];
+            spawnTimer = 0;
+            laserSpawnTimer = 0;
+            screenShake = 0;
+            flashAlpha = 0;
+
+            player.x = (canvas.width - player.width) / 2;
+            player.prevX = player.x;
+            player.dashCooldown = 0;
+            player.dashTimer = 0;
+
+            updateHUD();
+            startOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseBtn.textContent = '⏸️';
+            gameState = 'PLAYING';
+            lastTime = performance.now();
+        }
+
+        function endGame() {
+            gameState = 'GAMEOVER';
+            endOverdrive();
+            playSFX('gameover');
+
+            createParticles(player.x + player.width / 2, player.y, '#ff007f', 45);
+            createParticles(player.x + player.width / 2, player.y, '#00f3ff', 25);
+
+            const previousBest = currentAccount ? (currentAccount.highScore || 0) : highScore;
+            const isNewRecord = score > previousBest;
+            if (isNewRecord) {
+                highScore = score;
+            }
+
+            // Simpan permanen ke akun pemain di Cloud
+            saveProgressToAccount(score, level);
+
+            if (currentAccount) {
+                gameOverAvatar.innerHTML = renderAvatarHTML(currentAccount.avatar, currentAccount.displayName);
+                gameOverUsername.textContent = currentAccount.displayName;
+            }
+            finalScoreDisplay.textContent = score;
+            finalHighScore.textContent = highScore;
+            newRecordBadge.style.display = isNewRecord && score > 0 ? 'inline-block' : 'none';
+            statMaxCombo.textContent = `x${maxComboReached}`;
+            statStarsCaught.textContent = starsCaughtCount;
+            statLevelReached.textContent = level;
+
+            updateHUD();
+            setTimeout(() => {
+                gameOverOverlay.classList.remove('hidden');
+            }, 650);
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // --- Loop Logika Update ---
+        function update(dt) {
+            if (gameState === 'PAUSED') return;
+
+            // Faktor perlambatan Slow-Mo
+            const worldTimeScale = (slowMoTimer > 0 && gameState === 'PLAYING') ? 0.52 : 1.0;
+
+            // Bintang latar belakang paralaks
+            const speedBoost = isOverdrive ? 2.4 : (isMeteorShower ? 1.8 : 1.0);
+            bgStars.forEach(star => {
+                star.y += star.speed * speedBoost * worldTimeScale * dt;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            bgGridOffset = (bgGridOffset + 35 * speedBoost * worldTimeScale * dt) % 45;
+
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+            if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.2);
+
+            // Update partikel & teks melayang
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.alpha -= p.decay * dt;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= 1.05 * dt;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (gameState !== 'PLAYING') return;
+
+            // --- Update Timer Kemampuan & Buff ---
+            if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+            if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dt);
+            if (slowMoTimer > 0) slowMoTimer = Math.max(0, slowMoTimer - dt);
+
+            // Timer Combo
+            if (combo > 1) {
+                comboTimer -= dt;
+                if (comboTimer <= 0) {
+                    resetCombo();
+                }
+            }
+
+            // Timer Overdrive
+            if (isOverdrive) {
+                overdriveTimer -= dt;
+                if (overdriveTimer <= 0) {
+                    endOverdrive();
+                }
+            }
+
+            // Timer Gelombang Hujan Meteor
+            if (isMeteorShower) {
+                showerTimer -= dt;
+                if (showerTimer <= 0) {
+                    isMeteorShower = false;
+                    const waveBonus = 150 * level;
+                    score += waveBonus;
+                    playSFX('wave_clear');
+                    triggerFlash('#00ff88', 0.25);
+                    createFloatingText(canvas.width / 2, canvas.height * 0.45, `GELOMBANG SELESAI! +${waveBonus}`, '#00ff88', 1.1);
+                }
+            }
+
+            // --- Gerakan Pemain ---
+            player.prevX = player.x;
+            if (player.dashTimer > 0) {
+                player.dashTimer -= dt;
+                const dashSpeed = 1350;
+                player.x += player.dashDir * dashSpeed * dt;
+            } else {
+                if (keys.left) player.x -= player.speed * dt;
+                if (keys.right) player.x += player.speed * dt;
+            }
+            player.x = Math.max(8, Math.min(canvas.width - player.width - 8, player.x));
+
+            // Hitung kecepatan & kemiringan visual pesawat
+            player.vx = (player.x - player.prevX) / Math.max(0.001, dt);
+            const targetTilt = Math.max(-0.22, Math.min(0.22, player.vx * 0.00025));
+            player.tilt += (targetTilt - player.tilt) * 14 * dt;
+
+            // Jejak cahaya pemain
+            player.trail.push({
+                x: player.x,
+                width: player.width,
+                alpha: player.dashTimer > 0 ? 0.85 : 0.45,
+                isDash: player.dashTimer > 0
+            });
+            if (player.trail.length > (player.dashTimer > 0 ? 10 : 6)) player.trail.shift();
+            player.trail.forEach(t => t.alpha *= 0.84);
+
+            // --- Pemunculan Objek & Laser ---
+            const baseInterval = isMeteorShower ? 0.26 : (isOverdrive ? 0.34 : Math.max(0.32, 0.9 - (level - 1) * 0.07));
+            spawnTimer += dt * worldTimeScale;
+            if (spawnTimer >= baseInterval) {
+                spawnItem();
+                spawnTimer = 0;
+            }
+
+            if (level >= 3 && !isOverdrive && !isMeteorShower) {
+                laserSpawnTimer += dt * worldTimeScale;
+                const laserInterval = Math.max(4.5, 8.5 - (level - 3) * 0.6);
+                if (laserSpawnTimer >= laserInterval) {
+                    spawnLaser();
+                    laserSpawnTimer = 0;
+                }
+            }
+
+            // --- Update Sinar Laser ---
+            for (let i = lasers.length - 1; i >= 0; i--) {
+                const l = lasers[i];
+                l.timer -= dt * worldTimeScale;
+
+                if (l.state === 'warning' && l.timer <= 0) {
+                    l.state = 'firing';
+                    l.timer = l.fireDuration;
+                    playSFX('laser_fire');
+                    screenShake = 6;
+                } else if (l.state === 'firing') {
+                    // Cek tabrakan laser dengan pemain
+                    const pLeft = player.x + 6;
+                    const pRight = player.x + player.width - 6;
+                    const lLeft = l.x - l.width / 2;
+                    const lRight = l.x + l.width / 2;
+
+                    if (!l.hasHit && pRight > lLeft && pLeft < lRight) {
+                        l.hasHit = true;
+                        handleDamage(l.x, player.y);
+                        if (gameState === 'GAMEOVER') return;
+                    }
+
+                    if (l.timer <= 0) {
+                        lasers.splice(i, 1);
+                    }
+                }
+            }
+
+            // --- Update Objek Jatuh ---
+            const playerCenterX = player.x + player.width / 2;
+            const playerCenterY = player.y + player.height / 2;
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                const item = items[i];
+                item.y += item.speed * worldTimeScale * dt;
+                item.rotation += item.rotSpeed * worldTimeScale * dt;
+
+                // Gerakan Zig-Zag untuk Drone Plasma
+                if (item.type === 'drone') {
+                    item.wavePhase += 4.2 * worldTimeScale * dt;
+                    item.x = item.startX + Math.sin(item.wavePhase) * 65;
+                    item.x = Math.max(24, Math.min(canvas.width - 24, item.x));
+                }
+
+                // Efek Medan Magnet pada item bernilai (Bintang, Kristal, Bola Emas, Power-up)
+                const isBeneficial = ['star', 'gem', 'gold_orb', 'shield', 'magnet', 'slowmo', 'heart'].includes(item.type);
+                if (magnetTimer > 0 && isBeneficial) {
+                    const dxM = playerCenterX - item.x;
+                    const dyM = playerCenterY - item.y;
+                    const distM = Math.hypot(dxM, dyM);
+                    if (distM < 260 && distM > 1) {
+                        item.x += (dxM / distM) * 380 * dt;
+                        item.y += (dyM / distM) * 260 * dt;
+                    }
+                }
+
+                // Deteksi Tabrakan dengan Pemain
+                const closestX = Math.max(player.x, Math.min(item.x, player.x + player.width));
+                const closestY = Math.max(player.y, Math.min(item.y, player.y + player.height));
+                const dx = item.x - closestX;
+                const dy = item.y - closestY;
+
+                if ((dx * dx + dy * dy) < (item.radius * item.radius)) {
+                    const mult = combo * (isOverdrive ? 2 : 1);
+
+                    if (item.type === 'star' || item.type === 'gem' || item.type === 'gold_orb') {
+                        const earned = 10;
+                        score += earned;
+                        starsCaughtCount++;
+
+                        // Tingkatkan Combo untuk indikator meteran & pencapaian maksimal
+                        combo = Math.min(5, combo + 1);
+                        comboTimer = MAX_COMBO_TIME;
+                        if (combo > maxComboReached) maxComboReached = combo;
+
+                        // Isi Meteran Overdrive
+                        if (!isOverdrive) {
+                            feverGauge = Math.min(100, feverGauge + (item.type === 'gem' ? 16 : 9));
+                            if (feverGauge >= 100) {
+                                activateOverdrive();
+                            }
+                        }
+
+                        playSFX(item.type === 'star' ? 'star' : 'gem', combo);
+                        createParticles(item.x, item.y, item.color, item.type === 'gem' ? 22 : 15);
+                        createFloatingText(item.x, item.y - 12, `+${earned}`, item.color, 1);
+
+                    } else if (item.type === 'shield') {
+                        hasShield = true;
+                        score += 10;
+                        playSFX('powerup');
+                        createParticles(item.x, item.y, '#00f3ff', 24);
+                        createFloatingText(item.x, item.y - 14, '🛡️ PERISAI! +10', '#00f3ff');
+
+                    } else if (item.type === 'magnet') {
+                        magnetTimer = 6.5;
+                        score += 10;
+                        playSFX('powerup');
+                        createParticles(item.x, item.y, '#b537f2', 24);
+                        createFloatingText(item.x, item.y - 14, '🧲 MAGNET! +10', '#d8b4fe');
+
+                    } else if (item.type === 'slowmo') {
+                        slowMoTimer = 5.5;
+                        score += 10;
+                        playSFX('powerup');
+                        createParticles(item.x, item.y, '#00ff88', 24);
+                        createFloatingText(item.x, item.y - 14, '⏳ SLOW-MO! +10', '#00ff88');
+
+                    } else if (item.type === 'heart') {
+                        score += 10;
+                        if (lives < MAX_LIVES) {
+                            lives++;
+                            createFloatingText(item.x, item.y - 14, '+1 NYAWA ♥ (+10)', '#ff2a85');
+                        } else {
+                            createFloatingText(item.x, item.y - 14, 'NYAWA PENUH! +10', '#ff2a85');
+                        }
+                        playSFX('powerup');
+                        createParticles(item.x, item.y, '#ff2a85', 24);
+
+                    } else if (item.type === 'meteor' || item.type === 'drone') {
+                        items.splice(i, 1);
+                        handleDamage(item.x, item.y);
+                        if (gameState === 'GAMEOVER') return;
+                        continue;
+                    }
+
+                    // Cek Kenaikan Level (setiap 200 poin)
+                    const newLevel = Math.floor(score / 200) + 1;
+                    if (newLevel > level) {
+                        level = newLevel;
+                        playSFX('wave_clear');
+                        createFloatingText(canvas.width / 2, canvas.height * 0.35, `⬆️ LEVEL ${level}!`, '#b537f2', 1.2);
+                    }
+
+                    // Cek Pemicu Gelombang Hujan Meteor (setiap kelipatan 500 poin)
+                    if (score >= nextShowerScore && !isMeteorShower && !isOverdrive) {
+                        isMeteorShower = true;
+                        showerTimer = SHOWER_DURATION;
+                        nextShowerScore += 600;
+                        triggerFlash('#ff007f', 0.25);
+                        createFloatingText(canvas.width / 2, canvas.height * 0.38, '⚠️ AWAS! HUJAN METEOR! ⚠️', '#ff007f', 1.15);
+                    }
+
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                // Hapus objek jika melewati batas bawah layar
+                if (item.y - item.radius > canvas.height) {
+                    // Jika melewatkan bintang/kristal saat combo aktif, reset combo
+                    if ((item.type === 'star' || item.type === 'gem') && !isOverdrive) {
+                        resetCombo();
+                    }
+                    items.splice(i, 1);
+                }
+            }
+
+            updateHUD();
+        }
+
+        // --- Fungsi Gambar Bentuk ---
+        function drawStar(cx, cy, spikes, outerR, innerR, color, rot) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            let r = Math.PI / 2 * 3;
+            const step = Math.PI / spikes;
+            ctx.moveTo(0, -outerR);
+            for (let i = 0; i < spikes; i++) {
+                ctx.lineTo(Math.cos(r) * outerR, Math.sin(r) * outerR);
+                r += step;
+                ctx.lineTo(Math.cos(r) * innerR, Math.sin(r) * innerR);
+                r += step;
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawGem(cx, cy, radius, color, rot) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            ctx.moveTo(0, -radius * 1.25);
+            ctx.lineTo(radius * 0.9, 0);
+            ctx.lineTo(0, radius * 1.25);
+            ctx.lineTo(-radius * 0.9, 0);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 18;
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawPowerUpOrb(item) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+
+            // Cincin luar berdenyut
+            const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.14;
+            ctx.strokeStyle = item.color;
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = item.color;
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.arc(0, 0, item.radius * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Lingkaran dalam
+            ctx.fillStyle = 'rgba(10, 15, 30, 0.85)';
+            ctx.beginPath();
+            ctx.arc(0, 0, item.radius * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Simbol ikon di tengah
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const symbol = item.type === 'shield' ? '🛡️' :
+                           item.type === 'magnet' ? '🧲' :
+                           item.type === 'slowmo' ? '⏳' :
+                           item.type === 'heart' ? '♥' : '★';
+            ctx.fillText(symbol, 0, 1);
+            ctx.restore();
+        }
+
+        function drawMeteor(cx, cy, radius, color, rot) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            const sides = 7;
+            for (let i = 0; i < sides; i++) {
+                const angle = (i / sides) * Math.PI * 2;
+                const r = radius * (i % 2 === 0 ? 1.08 : 0.78);
+                const px = Math.cos(angle) * r;
+                const py = Math.sin(angle) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#290717';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 16;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawDrone(cx, cy, radius, color, rot) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            // Sayap energi drone
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.moveTo(-radius * 1.3, 0);
+            ctx.lineTo(radius * 1.3, 0);
+            ctx.stroke();
+
+            // Inti segi enam berputar
+            ctx.rotate(rot);
+            ctx.fillStyle = '#2b1104';
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const px = Math.cos(a) * (radius * 0.75);
+                const py = Math.sin(a) * (radius * 0.75);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffe600';
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // --- Render Kanvas Utama ---
+        function draw() {
+            ctx.save();
+
+            if (screenShake > 0) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            // Latar Belakang Dasar
+            ctx.fillStyle = isOverdrive ? '#120624' : '#04060d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Grid Cyberpunk Bergerak (Paralaks)
+            ctx.strokeStyle = isOverdrive ? 'rgba(255, 230, 0, 0.08)' : 'rgba(0, 243, 255, 0.045)';
+            ctx.lineWidth = 1;
+            const gridSize = 45;
+            const parallaxShiftX = (player.x / Math.max(1, canvas.width) - 0.5) * -20;
+
+            for (let x = parallaxShiftX; x < canvas.width + gridSize; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = bgGridOffset - gridSize; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Bintang Latar Belakang
+            bgStars.forEach(star => {
+                ctx.fillStyle = isOverdrive ? `rgba(255, 230, 150, ${star.alpha})` : `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Gambar Sinar Laser (Peringatan & Tembakan)
+            lasers.forEach(l => {
+                ctx.save();
+                if (l.state === 'warning') {
+                    const blink = Math.sin(performance.now() * 0.03) > 0 ? 0.65 : 0.25;
+                    ctx.strokeStyle = `rgba(255, 0, 127, ${blink})`;
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 8]);
+                    ctx.beginPath();
+                    ctx.moveTo(l.x, 0);
+                    ctx.lineTo(l.x, canvas.height);
+                    ctx.stroke();
+
+                    // Ikon peringatan di atas
+                    ctx.fillStyle = '#ff007f';
+                    ctx.font = 'bold 16px Orbitron, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⚠️', l.x, 26);
+                } else if (l.state === 'firing') {
+                    ctx.fillStyle = 'rgba(255, 0, 127, 0.35)';
+                    ctx.shadowColor = '#ff007f';
+                    ctx.shadowBlur = 25;
+                    ctx.fillRect(l.x - l.width / 2, 0, l.width, canvas.height);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(l.x - l.width * 0.2, 0, l.width * 0.4, canvas.height);
+                }
+                ctx.restore();
+            });
+
+            // Gambar Pemain & Efek Aura
+            if (gameState !== 'GAMEOVER') {
+                const pCenterX = player.x + player.width / 2;
+                const pCenterY = player.y + player.height / 2;
+
+                // Aura Medan Magnet jika aktif
+                if (magnetTimer > 0) {
+                    ctx.save();
+                    const magPulse = (performance.now() * 0.08) % 45;
+                    ctx.strokeStyle = `rgba(181, 55, 242, ${0.45 - magPulse / 100})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(pCenterX, pCenterY, 45 + magPulse, Math.PI, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Jejak Gerak / Afterimage Dash
+                player.trail.forEach(t => {
+                    ctx.fillStyle = t.isDash
+                        ? `rgba(255, 230, 0, ${t.alpha * 0.5})`
+                        : `rgba(0, 243, 255, ${t.alpha * 0.25})`;
+                    ctx.beginPath();
+                    ctx.roundRect(t.x, player.y, t.width, player.height, 8);
+                    ctx.fill();
+                });
+
+                // Transformasi Kemiringan Pesawat Penangkap
+                ctx.save();
+                ctx.translate(pCenterX, pCenterY);
+                ctx.rotate(player.tilt);
+
+                const activeColor = isOverdrive ? '#ffe600' : (player.dashTimer > 0 ? '#ffffff' : player.color);
+
+                // Api Pendorong (Thrusters) di Bawah Paddle
+                const flameHeight = 8 + Math.random() * 8;
+                ctx.fillStyle = isOverdrive ? '#ff007f' : '#00f3ff';
+                [-player.width * 0.3, player.width * 0.3].forEach(offsetX => {
+                    ctx.beginPath();
+                    ctx.moveTo(offsetX - 5, player.height / 2);
+                    ctx.lineTo(offsetX + 5, player.height / 2);
+                    ctx.lineTo(offsetX, player.height / 2 + flameHeight);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+
+                // Badan Utama Penangkap
+                ctx.fillStyle = activeColor;
+                ctx.shadowColor = activeColor;
+                ctx.shadowBlur = 22;
+                ctx.beginPath();
+                ctx.roundRect(-player.width / 2, -player.height / 2, player.width, player.height, 8);
+                ctx.fill();
+
+                // Inti Putih Terang
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-player.width / 2 + 10, -player.height / 2 + 4, player.width - 20, player.height - 8, 4);
+                ctx.fill();
+
+                // Cincin Perisai Energi jika aktif
+                if (hasShield) {
+                    ctx.strokeStyle = '#00f3ff';
+                    ctx.lineWidth = 2.5;
+                    ctx.shadowColor = '#00f3ff';
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, player.width * 0.62, player.height * 1.35, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            // Gambar Semua Objek Jatuh
+            items.forEach(item => {
+                if (item.type === 'star') {
+                    drawStar(item.x, item.y, 5, item.radius, item.radius * 0.45, item.color, item.rotation);
+                } else if (item.type === 'gem') {
+                    drawGem(item.x, item.y, item.radius, item.color, item.rotation);
+                } else if (item.type === 'gold_orb') {
+                    drawStar(item.x, item.y, 8, item.radius, item.radius * 0.6, '#ffe600', item.rotation);
+                } else if (item.type === 'meteor') {
+                    drawMeteor(item.x, item.y, item.radius, item.color, item.rotation);
+                } else if (item.type === 'drone') {
+                    drawDrone(item.x, item.y, item.radius, item.color, item.rotation);
+                } else {
+                    drawPowerUpOrb(item);
+                }
+            });
+
+            // Gambar Efek Partikel
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Gambar Teks Melayang
+            floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                const fontSize = Math.round(16 * (ft.scale || 1));
+                ctx.font = `900 ${fontSize}px Orbitron, sans-serif`;
+                ctx.fillStyle = ft.color;
+                ctx.shadowColor = ft.color;
+                ctx.shadowBlur = 12;
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            // Kilatan Layar (Screen Flash)
+            if (flashAlpha > 0) {
+                ctx.fillStyle = flashColor;
+                ctx.globalAlpha = flashAlpha;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.globalAlpha = 1;
+            }
+
+            ctx.restore();
+        }
+
+        // --- Loop Animasi Utama ---
+        function gameLoop(timestamp) {
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+            lastTime = timestamp;
+
+            update(dt);
+            draw();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- Inisialisasi Awal ---
+        window.onload = function() {
+            resizeCanvas();
+            initCloudSystem();
+            refreshAccountUI();
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
